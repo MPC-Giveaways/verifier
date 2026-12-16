@@ -4,12 +4,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Shuffle Winner — Giveaway & R@zz Verifier</title>
 <meta property="og:site_name" content="SHUFFLEWINNER.VERIFIER">
 <meta property="og:title" content="Verification Successful for Giveaway">
-<meta property="og:description" content="Click to view the official multi-round cryptographic giveaway verification receipt.">
+<meta property="og:description" content="Click to view all participants & the official multi-round cryptographic verification receipt.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://placehold.co">
 <style>
   body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; margin: 0; padding: 20px; color: #222; }
   .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 10px 20px; }
@@ -66,7 +65,6 @@
 <!-- ===================================================================
 🟦 CHUNK 2/4 (TOP PUBLIC LOOKUP BOX): UPDATED PLACEHOLDER
 =================================================================== -->
-<body>
 <div id="publicBlockedBox" style="display:none; max-width:460px; margin:70px auto; text-align:center; padding:28px; border:1px solid #d0d7de; border-radius:8px; background:#f8f9fa;">
   <div style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
   <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the verification code from the Facebook giveaway post to view the official receipt:</div>
@@ -184,11 +182,12 @@ Victor</textarea>
           </select>
         </div>
         <div id="fbCommentText" style="white-space:pre-line; color:#050505;"></div>
-        <div class="fb-card">
+        <div class="fb-card" id="fbPreviewCardLink" style="cursor:pointer;" onclick="if(currentReceipt) window.open(buildShareableVerifyUrl(currentReceipt), '_blank')">
           <div class="fb-logo">R</div>
           <div>
             <div style="font-size:11px; color:#65676b; text-transform:uppercase;">SHUFFLEWINNER.VERIFIER</div>
             <div id="fbCardHeadline" style="font-size:14px; font-weight:bold; color:#050505;">Verification Successful for Giveaway Code '—'</div>
+            <div style="font-size:12px; color:#65676b;">Click to view all participants & full multi-round receipt</div>
           </div>
         </div>
       </div>
@@ -496,13 +495,21 @@ function buildFacebookCommentText(rec) {
     "🔍 Direct Receipt Link: " + shareUrl
   );
   if (mode === "full_video") {
-    lines.push("", "Result of Round #" + finalRound.round + " — FINAL:");
-    for (var i = 0; i < finalRound.list.length; i++) lines.push((i + 1) + ". " + finalRound.list[i] + ((i < rec.winCount) ? " 🏆" : ""));
-    lines.push("", "🎥 Video & full round log attached.");
+    var topLimit = Math.min(10, finalRound.list.length);
+    lines.push("", "Result of Round #" + finalRound.round + " — FINAL (Top " + topLimit + "):");
+    for (var i = 0; i < topLimit; i++) {
+      lines.push((i + 1) + ". " + finalRound.list[i] + ((i < rec.winCount) ? " 🏆" : ""));
+    }
+    if (finalRound.list.length > 10) {
+      lines.push("... (+ " + (finalRound.list.length - 10) + " more — click Direct Receipt Link above to view all " + finalRound.list.length + " participants)");
+    }
+    if (rec.hasVideo) lines.push("", "🎥 Video & full round log attached.");
   } else if (mode === "video") {
     lines.push("");
-    for (var w = 0; w < rec.winCount && w < finalRound.list.length; w++) lines.push("🏆 Winner #" + (w + 1) + ": " + finalRound.list[w]);
-    lines.push("🎥 Video & full round log saved.");
+    for (var w = 0; w < rec.winCount && w < finalRound.list.length; w++) {
+      lines.push("🏆 Winner #" + (w + 1) + ": " + finalRound.list[w]);
+    }
+    if (rec.hasVideo) lines.push("🎥 Video & full round log saved.");
   }
   return lines.join("\n");
 }
@@ -699,6 +706,10 @@ async function toggleLiveRecording() {
       if (!diceUnlockTimer) unlockDiceBtn();
       var recBtn = document.getElementById("recordLiveBtn");
       if (recBtn) { recBtn.textContent = "🎥 Start Recording"; recBtn.style.background = "#dc3545"; }
+      if (currentReceipt) {
+        currentReceipt.hasVideo = true;
+        updateFbPreviewBox(currentReceipt);
+      }
       var blob = new Blob(recordedVideoChunks, { type: "video/webm" }), codeTag = (currentReceipt && currentReceipt.code) ? currentReceipt.code : "draw";
       var now = new Date(), stamp = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2) + "_" + ("0" + now.getHours()).slice(-2) + "h" + ("0" + now.getMinutes()).slice(-2) + "m" + ("0" + now.getSeconds()).slice(-2) + "s";
       var fName = stamp + "_RAZZ_Video_" + codeTag + ".webm";
@@ -927,7 +938,14 @@ async function resetVerifierDefaults() {
   updateParticipantCount();
 }
 
-window.addEventListener("DOMContentLoaded", function() { resetVerifierDefaults(); initRememberedVerifFolder(); });
+window.addEventListener("DOMContentLoaded", function() {
+  resetVerifierDefaults();
+  initRememberedVerifFolder();
+  var pubIn = document.getElementById("publicCodeInput");
+  if (pubIn) pubIn.addEventListener("keydown", function(e) { if (e.key === "Enter") verifyPublicCodeInput(); });
+  var admIn = document.getElementById("lookupCodeInput");
+  if (admIn) admIn.addEventListener("keydown", function(e) { if (e.key === "Enter") lookupSavedGiveaway(); });
+});
 </script>
 </body>
 </html>
