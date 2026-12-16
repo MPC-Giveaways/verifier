@@ -568,7 +568,8 @@ function toggleCleanReceiptMode() {
 function buildShareableVerifyUrl(rec) {
   var base = window.location.origin + window.location.pathname;
   if (rec.blobId) return base + "#id=" + rec.blobId;
-  var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+  var compactJson = JSON.stringify(packReceiptCompact(rec));
+  var encoded = btoa(unescape(encodeURIComponent(compactJson)));
   return base + "#verify=" + encoded;
 }
 
@@ -917,46 +918,65 @@ async function fetchRemoteReceiptByBlobId(msgId) {
   if (!msgId) return null;
   var parts = msgId.split("_");
   var code = parts[0].toLowerCase();
-  var pasteId = parts[1] || "";
-  if (!pasteId) return null;
-  try {
-    var sl = String.fromCharCode(47);
-    var res = await fetch("https:" + sl + sl + "dpaste.com" + sl + pasteId + ".txt", { cache: "no-store" });
-    if (res.ok) {
-      var text = await res.text();
-      var rec = unpackReceiptCompact(JSON.parse(text), code + "_" + pasteId);
-      if (rec && rec.results) return rec;
-    }
-  } catch (e) {}
+  var binId = parts[1] || "";
+  if (!binId) return null;
+  var sl = String.fromCharCode(47);
+  var urls = [
+    "https:" + sl + sl + "jsonhosting.com" + sl + "get" + sl + binId,
+    "https:" + sl + sl + "https://extendsclass.com" + sl + "bin" + sl + binId
+  ];
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var res = await fetch(urls[i], { cache: "no-store" });
+      if (res.ok) {
+        var data = await res.json();
+        var rec = unpackReceiptCompact(data, code + "_" + binId);
+        if (rec && rec.results) return rec;
+      }
+    } catch (e) {}
+  }
   return null;
 }
 
 async function publishReceiptForCodeLookup(rec) {
+  var sl = String.fromCharCode(47);
+  var compactStr = JSON.stringify(packReceiptCompact(rec));
+  var binId = "";
+
   try {
-    var sl = String.fromCharCode(47);
-    var compactStr = JSON.stringify(packReceiptCompact(rec));
-    var form = new URLSearchParams();
-    form.append("content", compactStr);
-    form.append("syntax", "json");
-    form.append("expiry_days", "30");
-    var res = await fetch("https:" + sl + sl + "dpaste.com" + sl + "api" + sl + "v2" + sl, {
+    var res1 = await fetch("https:" + sl + sl + "jsonhosting.com" + sl + "api" + sl + "json", {
       method: "POST",
-      body: form
+      headers: { "Content-Type": "application/json" },
+      body: compactStr
     });
-    if (res.ok) {
-      var data = await res.json();
-      var urlText = (data && data.url) ? data.url.trim().replace(/\/+$/, "") : "";
-      var pasteId = urlText.split(sl).pop();
-      if (pasteId) {
-        rec.blobId = rec.code.toLowerCase() + "_" + pasteId;
-        document.getElementById("dispCodeInline").textContent = rec.blobId;
-        var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-        saved[rec.code] = rec;
-        localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
-        updateFbPreviewBox(rec);
-      }
+    if (res1.ok) {
+      var d1 = await res1.json();
+      if (d1 && d1.id) binId = d1.id;
     }
   } catch (e) {}
+
+  if (!binId) {
+    try {
+      var res2 = await fetch("https:" + sl + sl + "https://extendsclass.com" + sl + "bin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: compactStr
+      });
+      if (res2.ok) {
+        var d2 = await res2.json();
+        if (d2 && d2.id) binId = d2.id;
+      }
+    } catch (e) {}
+  }
+
+  if (binId) {
+    rec.blobId = rec.code.toLowerCase() + "_" + binId;
+    document.getElementById("dispCodeInline").textContent = rec.blobId;
+    var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+    saved[rec.code] = rec;
+    localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+    updateFbPreviewBox(rec);
+  }
 }
 
 
@@ -1042,7 +1062,8 @@ async function resetVerifierDefaults() {
 
   if (hash.indexOf("#verify=") === 0) {
     try {
-      var sharedRec = JSON.parse(decodeURIComponent(escape(atob(hash.slice(8)))));
+      var parsed = JSON.parse(decodeURIComponent(escape(atob(hash.slice(8)))));
+      var sharedRec = unpackReceiptCompact(parsed, "");
       if (sharedRec && sharedRec.results) { showPublicReceiptScreen(sharedRec, isAdmin); return; }
     } catch (e) {}
   }
