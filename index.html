@@ -63,12 +63,16 @@
 🟦 CHUNK 2/4: BODY LAYOUT, 3D DICE BANNER, SETUP & RECEIPT PANELS
 =================================================================== -->
 <body>
+<!-- ===================================================================
+🟦 CHUNK 2/4 (TOP PUBLIC LOOKUP BOX): UPDATED PLACEHOLDER
+=================================================================== -->
+<body>
 <div id="publicBlockedBox" style="display:none; max-width:460px; margin:70px auto; text-align:center; padding:28px; border:1px solid #d0d7de; border-radius:8px; background:#f8f9fa;">
   <div style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
-  <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the 6-character verification code from the Facebook giveaway post to view the official receipt:</div>
+  <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the verification code from the Facebook giveaway post to view the official receipt:</div>
   <div style="display:flex; gap:8px; justify-content:center;">
-    <input type="text" id="publicCodeInput" placeholder="e.g. atawe1" style="max-width:210px; text-align:center; font-size:15px; font-weight:bold; letter-spacing:1px;">
-    <button type="button" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
+    <input type="text" id="publicCodeInput" placeholder="e.g. d25ukx_AbCdEf123456" style="max-width:240px; text-align:center; font-size:14px; font-weight:bold; letter-spacing:0.5px;">
+	  <button type="button" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
   </div>
   <div id="publicLookupError" style="color:#dc3545; font-size:12px; margin-top:10px; display:none;"></div>
 </div>
@@ -440,10 +444,6 @@ async function executeGiveawayRounds(roundsVal, rawLines, drawStartedAt) {
     saved[code] = currentReceipt;
     localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
     saveReceiptFiles(currentReceipt);
-    var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-    saved[code] = currentReceipt;
-    localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
-    saveReceiptFiles(currentReceipt);
     await publishReceiptForCodeLookup(currentReceipt);
 
     if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording" && window.stopLiveRecordingAfterDraw) {
@@ -453,6 +453,7 @@ async function executeGiveawayRounds(roundsVal, rawLines, drawStartedAt) {
     start10SecondUnlockCountdown();
   }
 }
+
 /* ===================================================================
 🟦 CHUNK 4B (PART 1/2): RECEIPT RENDERER & SHORT LINKS
 =================================================================== */
@@ -472,7 +473,7 @@ function toggleCleanReceiptMode() {
 
 function buildShareableVerifyUrl(rec) {
   var base = window.location.origin + window.location.pathname;
-  if (rec.blobId) return base + "#id=" + rec.code + ":" + rec.blobId;
+  if (rec.blobId) return base + "#id=" + rec.blobId;
   var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
   return base + "#verify=" + encoded;
 }
@@ -486,7 +487,7 @@ function copyShareableCleanLink() {
 function buildFacebookCommentText(rec) {
   var styleSel = document.getElementById("fbStyleSelect"), mode = styleSel ? styleSel.value : "full_video";
   var finalRound = rec.results[rec.results.length - 1], shareUrl = buildShareableVerifyUrl(rec);
-  var shortLookup = rec.blobId ? (rec.code + ":" + rec.blobId) : rec.code;
+  var shortLookup = rec.blobId ? rec.blobId : rec.code;
   var lines = new Array(
     "Setting / live ! Dr " + rec.rounds + "!",
     "",
@@ -522,7 +523,7 @@ function toggleExtraParticipants(btnEl, totalCount) {
 
 async function renderReceipt(rec, animateRounds) {
   document.getElementById("dispCode").textContent = animateRounds ? "SHUFFLING..." : rec.code;
-  document.getElementById("dispCodeInline").textContent = rec.blobId ? (rec.code + ":" + rec.blobId) : rec.code;
+  document.getElementById("dispCodeInline").textContent = rec.blobId ? rec.blobId : rec.code;
   document.getElementById("dispHostSub").textContent = "Giveaway by " + rec.host;
   document.getElementById("dispTitle").textContent = rec.title.toUpperCase();
   document.getElementById("dispHost").textContent = rec.host;
@@ -561,6 +562,7 @@ async function renderReceipt(rec, animateRounds) {
   document.getElementById("dispCode").textContent = rec.code;
   if (window.location.search.indexOf("admin=1") !== -1) updateFbPreviewBox(rec);
 }
+
 /* ===================================================================
 🟦 CHUNK 4B (PART 2/2): FOLDER SAVER & SHORT CODE LOOKUP
 =================================================================== */
@@ -626,7 +628,7 @@ async function saveReceiptFiles(rec) {
 async function lookupSavedGiveaway() {
   var raw = document.getElementById("lookupCodeInput").value.trim();
   if (!raw) return;
-  var shortCode = raw.split(":")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+  var shortCode = raw.split(":")[0].split("_")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
   var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
   if (saved[shortCode]) {
     currentReceipt = saved[shortCode];
@@ -634,19 +636,18 @@ async function lookupSavedGiveaway() {
     trackAndDisplayReceiptViews(shortCode, false);
     return;
   }
-  if (raw.indexOf(":") !== -1) {
-    var rec = await fetchRemoteReceiptByBlobId(raw.split(":")[1].trim());
-    if (rec && rec.results) {
-      currentReceipt = rec;
-      renderReceipt(currentReceipt, false);
-      trackAndDisplayReceiptViews(rec.code, false);
-      return;
-    }
+  var rec = await fetchRemoteReceiptByBlobId(raw.indexOf(":") !== -1 ? raw.split(":")[1].trim() : raw.trim());
+  if (rec && rec.results) {
+    currentReceipt = rec;
+    renderReceipt(currentReceipt, false);
+    trackAndDisplayReceiptViews(rec.code, false);
+    return;
   }
   alert("Verification code '" + raw + "' not found.");
 }
 function copyFacebookPost() { if (!currentReceipt) return; navigator.clipboard.writeText(buildFacebookCommentText(currentReceipt)); alert("✅ Facebook comment with short link copied!"); }
 function copyFullReceipt() { if (!currentReceipt) return; navigator.clipboard.writeText(buildCompleteReceiptText(currentReceipt)); saveReceiptFiles(currentReceipt); alert("✅ Complete multi-round verification receipt copied!"); }
+
 /* ===================================================================
 🟦 CHUNK 4C (PART 1/2): LIVE RECORDER & RECEIPT VIEW TRACKER
 =================================================================== */
@@ -740,18 +741,28 @@ async function trackAndDisplayReceiptViews(code, isPublicViewer) {
   if (el) el.textContent = localCount;
 }
 /* ===================================================================
-🟦 CHUNK 4C (PART 2/2): SHORT LINK LOADER, PUBLIC LOCK & CLOSING TAGS
+🟦 CHUNK 4C (PART 2/2): SHORT LINK LOADER (NTFY CORS), PUBLIC LOCK & CLOSING TAGS
 =================================================================== */
-async function fetchRemoteReceiptByBlobId(blobId) {
-  if (!blobId) return null;
+async function fetchRemoteReceiptByBlobId(msgId) {
+  if (!msgId) return null;
+  var parts = msgId.split("_");
+  var code = parts[0];
+  var id = parts[1] || msgId;
   try {
     var sl = String.fromCharCode(47);
-    var res = await fetch("https:" + sl + sl + "jsonblob.com" + sl + "api" + sl + "jsonBlob" + sl + blobId, { cache: "no-store" });
+    var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + code + sl + "json?poll=1&since=all", { cache: "no-store" });
     if (res.ok) {
-      var rec = await res.json();
-      if (rec && rec.results) {
-        rec.blobId = blobId;
-        return rec;
+      var text = await res.text();
+      var lines = text.trim().split("\n");
+      for (var i = lines.length - 1; i >= 0; i--) {
+        var row = JSON.parse(lines[i]);
+        if (row && row.message) {
+          var rec = JSON.parse(row.message);
+          if (rec && rec.results && (!parts[1] || row.id === id)) {
+            rec.blobId = rec.code + "_" + row.id;
+            return rec;
+          }
+        }
       }
     }
   } catch (e) {}
@@ -761,21 +772,20 @@ async function fetchRemoteReceiptByBlobId(blobId) {
 async function publishReceiptForCodeLookup(rec) {
   try {
     var sl = String.fromCharCode(47);
-    var res = await fetch("https:" + sl + sl + "jsonblob.com" + sl + "api" + sl + "jsonBlob", {
+    var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + rec.code.toLowerCase(), {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(rec)
     });
-    var loc = res.headers.get("Location") || res.headers.get("X-jsonblob") || "";
-    var blobId = loc.split(sl).pop();
-    if (blobId) {
-      rec.blobId = blobId;
-      document.getElementById("dispCodeInline").textContent = rec.code + ":" + blobId;
-      await fetch("https:" + sl + sl + "api.counterapi.dev" + sl + "v1" + sl + "gamedaycards_map_qc" + sl + rec.code.toLowerCase() + "_" + blobId + sl + "up");
-      var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-      saved[rec.code] = rec;
-      localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
-      updateFbPreviewBox(rec);
+    if (res.ok) {
+      var data = await res.json();
+      if (data && data.id) {
+        rec.blobId = rec.code.toLowerCase() + "_" + data.id;
+        document.getElementById("dispCodeInline").textContent = rec.blobId;
+        var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+        saved[rec.code] = rec;
+        localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+        updateFbPreviewBox(rec);
+      }
     }
   } catch (e) {}
 }
@@ -804,26 +814,24 @@ async function verifyPublicCodeInput() {
     return;
   }
 
-  var cleanCode = raw.split(":")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+  var cleanCode = raw.split(":")[0].split("_")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
   var localSaved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
   if (localSaved[cleanCode]) {
     var locRec = localSaved[cleanCode];
-    window.location.hash = locRec.blobId ? ("#id=" + locRec.code + ":" + locRec.blobId) : ("#verify=" + btoa(unescape(encodeURIComponent(JSON.stringify(locRec)))));
+    window.location.hash = locRec.blobId ? ("#id=" + locRec.blobId) : ("#verify=" + btoa(unescape(encodeURIComponent(JSON.stringify(locRec)))));
     await resetVerifierDefaults();
     return;
   }
 
-  if (raw.indexOf(":") !== -1) {
-    var blobId = raw.split(":")[1].trim();
-    var rec = await fetchRemoteReceiptByBlobId(blobId);
-    if (rec && rec.results) {
-      window.location.hash = "#id=" + rec.code + ":" + blobId;
-      await resetVerifierDefaults();
-      return;
-    }
+  var remoteId = (raw.indexOf(":") !== -1) ? raw.split(":")[1].trim() : raw.trim();
+  var rec = await fetchRemoteReceiptByBlobId(remoteId);
+  if (rec && rec.results) {
+    window.location.hash = "#id=" + rec.blobId;
+    await resetVerifierDefaults();
+    return;
   }
 
-  errEl.textContent = "Code not found. Please paste the full verification code (e.g. abc123:blobId) or click the direct link in the Facebook post.";
+  errEl.textContent = "Code not found. Please paste the verification code or click the direct link in the Facebook post.";
   errEl.style.display = "block";
 }
 
@@ -834,7 +842,6 @@ function returnToCodeLookup() {
   } else {
     window.location.hash = "";
   }
-
   if (isAdmin) {
     document.getElementById("adminLeftCol").style.display = "";
     document.getElementById("adminHeaderBanner").style.display = "flex";
@@ -842,12 +849,10 @@ function returnToCodeLookup() {
     if (topInput) { topInput.value = ""; topInput.focus(); }
     return;
   }
-
   currentReceipt = null;
   document.getElementById("mainAppContainer").style.display = "none";
   document.getElementById("publicBlockedBox").style.display = "block";
-  var pubInput = document.getElementById("publicCodeInput");
-  var errEl = document.getElementById("publicLookupError");
+  var pubInput = document.getElementById("publicCodeInput"), errEl = document.getElementById("publicLookupError");
   if (errEl) errEl.style.display = "none";
   if (pubInput) { pubInput.value = ""; pubInput.focus(); }
 }
@@ -858,31 +863,17 @@ async function resetVerifierDefaults() {
 
   if (hash.indexOf("#id=") === 0) {
     var idPart = decodeURIComponent(hash.slice(4)).trim();
-    var parts = idPart.split(":");
-    var shortCode = parts[0].toLowerCase().replace(/[^a-z0-9]/g, "");
-    var blobId = parts[1] ? parts[1].trim() : "";
-
+    var shortCode = idPart.split(":")[0].split("_")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
     var localSaved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-    if (localSaved[shortCode]) {
-      showPublicReceiptScreen(localSaved[shortCode], isAdmin);
-      return;
-    }
-    if (blobId) {
-      var remoteRec = await fetchRemoteReceiptByBlobId(blobId);
-      if (remoteRec && remoteRec.results) {
-        showPublicReceiptScreen(remoteRec, isAdmin);
-        return;
-      }
-    }
+    if (localSaved[shortCode]) { showPublicReceiptScreen(localSaved[shortCode], isAdmin); return; }
+    var remoteRec = await fetchRemoteReceiptByBlobId(idPart.indexOf(":") !== -1 ? idPart.split(":")[1] : idPart);
+    if (remoteRec && remoteRec.results) { showPublicReceiptScreen(remoteRec, isAdmin); return; }
   }
 
   if (hash.indexOf("#verify=") === 0) {
     try {
       var sharedRec = JSON.parse(decodeURIComponent(escape(atob(hash.slice(8)))));
-      if (sharedRec && sharedRec.results) {
-        showPublicReceiptScreen(sharedRec, isAdmin);
-        return;
-      }
+      if (sharedRec && sharedRec.results) { showPublicReceiptScreen(sharedRec, isAdmin); return; }
     } catch (e) {}
   }
 
@@ -908,3 +899,4 @@ window.addEventListener("DOMContentLoaded", function() { resetVerifierDefaults()
 </script>
 </body>
 </html>
+
