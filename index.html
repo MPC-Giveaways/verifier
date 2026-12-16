@@ -127,7 +127,102 @@ Mario
 France
 Luc
 Maude
-Victor</textarea>
+Victor
+Simon
+Laurie
+Chantal
+Alexandre
+Sophie
+Mario
+Éric
+Isabelle
+Martin
+Julie
+Patrick
+Nathalie
+Stéphane
+Catherine
+Marc
+Mario
+Caroline
+Daniel
+Valérie
+Michel
+Mélanie
+Benoît
+Geneviève
+Sébastien
+Annie
+Mario
+François
+Jessica
+Guillaume
+Karine
+Mathieu
+Marie-Ève
+Nicolas
+Audrey
+Olivier
+Mario
+Véronique
+Philippe
+Nadia
+David
+Stéphanie
+Jean-François
+Amélie
+Jonathan
+Patricia
+Mario
+Maxime
+Cynthia
+Christian
+Josée
+Kevin
+Sandra
+Pierre
+Line
+Alain
+Mario
+Manon
+Sylvain
+Hélène
+Denis
+Brigitte
+Yves
+Sylvie
+André
+Diane
+Mario
+Claude
+Louise
+Robert
+Danielle
+Jacques
+Nicole
+Richard
+Johanne
+René
+Mario
+Céline
+Gilles
+Martine
+Serge
+Monique
+Jean
+Lise
+Normand
+Suzanne
+Mario
+Paul
+Ginette
+Guy
+Francine
+Réal
+Guylaine
+Raymond
+Carole
+Yvon</textarea>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button type="button" class="btn" id="recordLiveBtn" style="background:#dc3545; color:#fff; flex:1;" onclick="toggleLiveRecording()">🎥 Start Recording</button>
         <button class="btn btn-primary" style="margin-top:0; flex:1;" onclick="runVerifiedGiveaway()">🎲 Run Verified Giveaway</button>
@@ -181,7 +276,7 @@ Victor</textarea>
             <option value="compact">3. Compact Verification Link Only</option>
           </select>
         </div>
-        <div id="fbCommentText" style="white-space:pre-line; color:#050505;"></div>
+        <div id="fbCommentText" style="white-space:pre-line; overflow-wrap:anywhere; word-break:break-word; color:#050505;"></div>
         <div class="fb-card" id="fbPreviewCardLink" style="cursor:pointer;" onclick="if(currentReceipt) window.open(buildShareableVerifyUrl(currentReceipt), '_blank')">
           <div class="fb-logo">R</div>
           <div>
@@ -786,11 +881,43 @@ async function trackAndDisplayReceiptViews(code, isPublicViewer) {
 /* ===================================================================
 🟦 CHUNK 4C (PART 2/2): SHORT LINK LOADER (NTFY CORS), PUBLIC LOCK & CLOSING TAGS
 =================================================================== */
+function packReceiptCompact(rec) {
+  var names = [];
+  var nameMap = {};
+  var compactRounds = rec.results.map(function(rObj) {
+    return rObj.list.map(function(item) {
+      if (nameMap[item] === undefined) {
+        nameMap[item] = names.length;
+        names.push(item);
+      }
+      return nameMap[item];
+    });
+  });
+  return {
+    c: rec.code, t: rec.title, h: rec.host, r: rec.rounds, w: rec.winCount,
+    p: rec.rngProof, cr: rec.created, co: rec.completed, ex: rec.expires,
+    v: rec.hasVideo ? 1 : 0, n: names, d: compactRounds
+  };
+}
+
+function unpackReceiptCompact(pkg, blobId) {
+  if (pkg && pkg.results) { pkg.blobId = blobId; return pkg; }
+  if (!pkg || !pkg.n || !pkg.d) return null;
+  var fullResults = pkg.d.map(function(idxArr, i) {
+    return { round: i + 1, list: idxArr.map(function(idx) { return pkg.n[idx]; }) };
+  });
+  return {
+    code: pkg.c, title: pkg.t, host: pkg.h, rounds: pkg.r, winCount: pkg.w,
+    rngProof: pkg.p, created: pkg.cr, completed: pkg.co, expires: pkg.ex,
+    hasVideo: !!pkg.v, blobId: blobId, results: fullResults
+  };
+}
+
 async function fetchRemoteReceiptByBlobId(msgId) {
   if (!msgId) return null;
   var parts = msgId.split("_");
-  var code = parts[0];
-  var id = parts[1] || msgId;
+  var code = parts[0].toLowerCase();
+  var id = parts[1] || "";
   try {
     var sl = String.fromCharCode(47);
     var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + code + sl + "json?poll=1&since=all", { cache: "no-store" });
@@ -798,13 +925,11 @@ async function fetchRemoteReceiptByBlobId(msgId) {
       var text = await res.text();
       var lines = text.trim().split("\n");
       for (var i = lines.length - 1; i >= 0; i--) {
+        if (!lines[i]) continue;
         var row = JSON.parse(lines[i]);
-        if (row && row.message) {
-          var rec = JSON.parse(row.message);
-          if (rec && rec.results && (!parts[1] || row.id === id)) {
-            rec.blobId = rec.code + "_" + row.id;
-            return rec;
-          }
+        if (row && row.message && (!id || row.id === id)) {
+          var rec = unpackReceiptCompact(JSON.parse(row.message), code + "_" + row.id);
+          if (rec && rec.results) return rec;
         }
       }
     }
@@ -815,9 +940,10 @@ async function fetchRemoteReceiptByBlobId(msgId) {
 async function publishReceiptForCodeLookup(rec) {
   try {
     var sl = String.fromCharCode(47);
+    var compactStr = JSON.stringify(packReceiptCompact(rec));
     var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + rec.code.toLowerCase(), {
       method: "POST",
-      body: JSON.stringify(rec)
+      body: compactStr
     });
     if (res.ok) {
       var data = await res.json();
@@ -949,4 +1075,3 @@ window.addEventListener("DOMContentLoaded", function() {
 </script>
 </body>
 </html>
-
