@@ -71,7 +71,7 @@
   <div style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
   <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the verification code from the Facebook giveaway post to view the official receipt:</div>
   <div style="display:flex; gap:8px; justify-content:center;">
-    <input type="text" id="publicCodeInput" placeholder="e.g. d25ukx_AbCdEf123456" style="max-width:240px; text-align:center; font-size:14px; font-weight:bold; letter-spacing:0.5px;">
+        <input type="text" id="publicCodeInput" placeholder="e.g. g7wwkh" style="max-width:210px; text-align:center; font-size:15px; font-weight:bold; letter-spacing:1px;">
 	  <button type="button" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
   </div>
   <div id="publicLookupError" style="color:#dc3545; font-size:12px; margin-top:10px; display:none;"></div>
@@ -916,19 +916,36 @@ function unpackReceiptCompact(pkg, blobId) {
   };
 }
 
-async function fetchRemoteReceiptByBlobId(msgId) {
-  if (!msgId) return null;
-  var parts = msgId.split("_");
-  var code = parts[0].toLowerCase();
-  var storageId = parts[1] || "";
+async function fetchRemoteReceiptByBlobId(codeOrId) {
+  if (!codeOrId) return null;
+  var cleanCode = codeOrId.split("_")[0].split(":")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+  var storageId = codeOrId.indexOf("_") !== -1 ? codeOrId.split("_")[1] : "";
+  var sl = String.fromCharCode(47);
+
+  if (!storageId && cleanCode.length === 6) {
+    try {
+      var idxRes = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_idx_" + cleanCode + sl + "json?poll=1&since=all", { cache: "no-store" });
+      if (idxRes.ok) {
+        var lines = (await idxRes.text()).trim().split("\n");
+        for (var i = lines.length - 1; i >= 0; i--) {
+          if (!lines[i]) continue;
+          var row = JSON.parse(lines[i]);
+          if (row && row.message && row.message.length > 10) {
+            storageId = row.message.trim();
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
   if (!storageId) return null;
   try {
-    var sl = String.fromCharCode(47);
     var url = "https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage" + sl + storageId;
     var res = await fetch(url, { cache: "no-store" });
     if (res.ok) {
       var data = await res.json();
-      var rec = unpackReceiptCompact(data, code + "_" + storageId);
+      var rec = unpackReceiptCompact(data, cleanCode);
       if (rec && rec.results) return rec;
     }
   } catch (e) {}
@@ -938,8 +955,8 @@ async function fetchRemoteReceiptByBlobId(msgId) {
 async function publishReceiptForCodeLookup(rec) {
   try {
     var sl = String.fromCharCode(47);
-    var url = "https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage";
-    var res = await fetch(url, {
+    var cleanCode = rec.code.toLowerCase();
+    var res = await fetch("https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(packReceiptCompact(rec))
@@ -947,8 +964,12 @@ async function publishReceiptForCodeLookup(rec) {
     if (res.ok) {
       var data = await res.json();
       if (data && data.storage_id) {
-        rec.blobId = rec.code.toLowerCase() + "_" + data.storage_id;
-        document.getElementById("dispCodeInline").textContent = rec.blobId;
+        await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_idx_" + cleanCode, {
+          method: "POST",
+          body: data.storage_id
+        });
+        rec.blobId = cleanCode;
+        document.getElementById("dispCodeInline").textContent = cleanCode;
         var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
         saved[rec.code] = rec;
         localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
@@ -957,6 +978,7 @@ async function publishReceiptForCodeLookup(rec) {
     }
   } catch (e) {}
 }
+
 
 function showPublicReceiptScreen(rec, isAdmin) {
 
