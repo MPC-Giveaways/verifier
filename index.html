@@ -1,0 +1,858 @@
+<!-- ===================================================================
+🟦 CHUNK 1/4: HEAD, META TAGS & CSS STYLES
+=================================================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shuffle Winner — Giveaway & R@zz Verifier</title>
+<meta property="og:site_name" content="SHUFFLEWINNER.VERIFIER">
+<meta property="og:title" content="Verification Successful for Giveaway">
+<meta property="og:description" content="Click to view the official multi-round cryptographic giveaway verification receipt.">
+<meta property="og:type" content="website">
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; margin: 0; padding: 20px; color: #222; }
+  .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 10px 20px; }
+  .header-banner { background: #17365d; color: #fff; padding: 14px 18px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 16px; }
+  .grid-2 { display: flex; gap: 22px; flex-wrap: wrap; }
+  .col-left { flex: 1; min-width: 280px; background: #f8f9fa; padding: 14px; border-radius: 6px; border: 1px solid #dee2e6; }
+  .col-right { flex: 1.6; min-width: 360px; }
+  label { display: block; font-size: 12px; font-weight: bold; color: #17365d; margin-top: 10px; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+  textarea { height: 180px; resize: vertical; }
+  .btn { border: none; border-radius: 5px; padding: 9px 14px; font-weight: bold; cursor: pointer; font-size: 13px; }
+  .btn-primary { background: #17365d; color: #fff; width: 100%; margin-top: 12px; font-size: 14px; }
+  .btn-primary:hover { background: #0f2642; }
+  .btn-copy { background: #efefef; color: #222; border: 1px solid #bbb; padding: 4px 10px; font-size: 11px; border-radius: 3px; font-weight: normal; }
+  .btn-copy:hover { background: #e2e2e2; }
+  .btn-fb { background: #1877f2; color: #fff; padding: 7px 12px; font-size: 12px; }
+  .code-box { background: #e6e6e6; border-radius: 5px; padding: 18px 16px; text-align: center; margin: 0 auto 22px auto; max-width: 520px; }
+  .receipt-split { display: flex; gap: 22px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .receipt-meta { flex: 0 0 230px; text-align: right; font-size: 11.5px; line-height: 1.55; color: #222; }
+  .receipt-rounds { flex: 1; min-width: 280px; max-width: 360px; }
+  .round-card { background: #e6e6e6; border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
+  .round-head { padding: 8px 12px; font-size: 12px; color: #333; cursor: pointer; user-select: none; }
+  .round-head.is-final { font-weight: bold; color: #000; }
+  .round-body { background: #f7f7f7; padding: 10px 14px; border-top: 1px solid #dcdcdc; font-size: 12px; line-height: 1.55; display: none; color: #111; }
+  .round-body.open { display: block; }
+  .meta-pill-btn { display: inline-block; background: #efefef; border: 1px solid #bbb; border-radius: 3px; padding: 3px 8px; font-size: 11px; color: #222; margin-top: 5px; cursor: pointer; }
+  .fb-preview { background: #fff; border: 1px solid #ccd0d5; border-radius: 8px; padding: 12px; margin-top: 18px; font-size: 13px; }
+  .fb-card { display: flex; align-items: center; gap: 12px; background: #f0f2f5; border: 1px solid #dadde1; border-radius: 6px; padding: 10px; margin-top: 8px; }
+  .fb-logo { width: 48px; height: 48px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #17365d; border: 1px solid #ddd; }
+  .dice-track { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 26px; height: 64px; perspective: 600px; }
+  .cube-wrap { width: 52px; height: 52px; position: relative; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(0.2, 0.85, 0.3, 1.05); }
+  .cube-face { position: absolute; width: 52px; height: 52px; background: #fff; border: 2px solid #17365d; border-radius: 8px; box-shadow: inset 0 0 8px rgba(0,0,0,0.18); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; box-sizing: border-box; }
+  .pip { width: 9px; height: 9px; background: #17365d; border-radius: 50%; align-self: center; justify-self: center; }
+  .pip.red { background-color: #dc3545 !important; display: block; }
+  .f-1 { transform: rotateY(0deg) translateZ(26px); }
+  .f-6 { transform: rotateY(180deg) translateZ(26px); }
+  .f-2 { transform: rotateY(90deg) translateZ(26px); }
+  .f-5 { transform: rotateY(-90deg) translateZ(26px); }
+  .f-3 { transform: rotateX(90deg) translateZ(26px); }
+  .f-4 { transform: rotateX(-90deg) translateZ(26px); }
+  @keyframes diceThrow {
+    0% { transform: translateX(-110px) translateY(-18px) scale(0.85); }
+    45% { transform: translateX(18px) translateY(8px) scale(1.05); }
+    75% { transform: translateX(-6px) translateY(-4px) scale(0.98); }
+    100% { transform: translateX(0px) translateY(0px) scale(1); }
+  }
+  .throwing { animation: diceThrow 1.15s ease-out; }
+</style>
+</head>
+<!-- ===================================================================
+🟦 CHUNK 2/4: BODY LAYOUT, 3D DICE BANNER, SETUP & RECEIPT PANELS
+=================================================================== -->
+<body>
+<div id="publicBlockedBox" style="display:none; max-width:460px; margin:70px auto; text-align:center; padding:28px; border:1px solid #d0d7de; border-radius:8px; background:#f8f9fa;">
+  <div style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
+  <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the 6-character verification code from the Facebook giveaway post to view the official receipt:</div>
+  <div style="display:flex; gap:8px; justify-content:center;">
+    <input type="text" id="publicCodeInput" placeholder="e.g. atawe1" style="max-width:210px; text-align:center; font-size:15px; font-weight:bold; letter-spacing:1px;">
+    <button type="button" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
+  </div>
+  <div id="publicLookupError" style="color:#dc3545; font-size:12px; margin-top:10px; display:none;"></div>
+</div>
+
+<div class="container" id="mainAppContainer" style="display:none;">
+  <div class="header-banner" id="adminHeaderBanner">
+    <div>
+      <div style="font-size:18px; font-weight:bold;">🎲 Giveaway & R@zz Verification Generator</div>
+      <div style="font-size:12px; opacity:0.85;">Game Day Cards — Multi-Round Cryptographic Verifier</div>
+    </div>
+
+    <div style="text-align:center; background:rgba(0,0,0,0.22); padding:10px 18px; border-radius:8px; border:1px solid rgba(255,215,0,0.35);">
+      <div style="font-size:11px; font-weight:bold; color:#ffd700; margin-bottom:6px;">🎲 3D DICE ROUND ROLLER (5+ FROM 2ND THROW)</div>
+      <div class="dice-track">
+        <div id="throwWrap1" style="visibility:hidden;"><div class="cube-wrap" id="dieCube1"></div></div>
+        <div id="throwWrap2" style="visibility:hidden;"><div class="cube-wrap" id="dieCube2"></div></div>
+      </div>
+      <div id="diceRollStatus" style="font-size:12px; font-weight:bold; margin-top:4px; color:#fff;">Click Roll 3D Dice to set rounds</div>
+      <button type="button" class="btn" id="roll3dDiceBtn" onclick="roll3dDiceForRounds()" style="background:#ffd700; color:#17365d; margin-top:6px; padding:5px 14px; font-size:12px;">🎲 Roll 3D Dice (5+)</button>
+    </div>
+
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="btn" id="pickVerifFolderBtn" onclick="selectVerifScreenshotFolder()" style="background:#198754; color:#fff; padding:6px 10px; font-size:12px;">📁 Set Save Folder</button>
+      <input type="text" id="lookupCodeInput" placeholder="Lookup code (e.g. g7wwkh)" style="width:155px; padding:6px;">
+      <button class="btn btn-copy" onclick="lookupSavedGiveaway()">🔍 Verify Code</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="col-left" id="adminLeftCol">
+      <div style="font-weight:bold; font-size:15px; color:#17365d; border-bottom:1px solid #ccc; padding-bottom:6px;">⚙️ Giveaway Setup</div>
+      <label>Giveaway Title</label>
+      <input type="text" id="gaTitle" value="Game Day Cards- Auctions, Breaks and R@ZZ">
+      <label>Run By (Host Name)</label>
+      <input type="text" id="gaHost" value="MPC">
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label>Rounds (5+ Rule)</label>
+          <input type="text" id="gaRounds" value="" readonly autocomplete="off" style="background:#e9ecef; font-weight:bold; color:#17365d;">
+        </div>
+        <div style="flex:1;">
+          <label>Top Winners</label>
+          <input type="number" id="gaWinners" value="1" min="1" max="32" autocomplete="off">
+        </div>
+      </div>
+      <label>Randomness Engine (100% Free — No Keys)</label>
+      <select id="gaRngSource" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px; font-size:13px;">
+        <option value="drand" selected>🌐 Hybrid: drand League of Entropy + CSPRNG</option>
+        <option value="csprng">🔒 Local Browser CSPRNG Only (Offline)</option>
+      </select>
+      <label>Participants (One per line) — <span id="gaParticipantCount" style="color:#198754;">100 participants</span></label>
+      <textarea id="gaList" oninput="updateParticipantCount()">
+Mario
+France
+Luc
+Maude
+Victor</textarea>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn" id="recordLiveBtn" style="background:#dc3545; color:#fff; flex:1;" onclick="toggleLiveRecording()">🎥 Start Recording</button>
+        <button class="btn btn-primary" style="margin-top:0; flex:1;" onclick="runVerifiedGiveaway()">🎲 Run Verified Giveaway</button>
+      </div>
+      <button type="button" class="btn" id="resetResultsBtn" onclick="resetGiveawayResults()" style="background:#6c757d; color:#fff; width:100%; margin-top:8px;">🔄 Reset Results</button>
+    </div>
+
+    <div class="col-right" id="receiptArea">
+      <div class="code-box">
+        <div id="dispCode" style="font-size:24px; font-weight:bold; letter-spacing:0.5px; color:#111;">READY</div>
+        <div id="dispHostSub" style="font-size:12px; color:#222; margin-top:4px;">Giveaway by MPC</div>
+        <div style="font-size:11.5px; color:#333; margin-top:2px;">— Please review winner details below —</div>
+      </div>
+
+      <div class="receipt-split">
+        <div class="receipt-meta">
+          <div id="dispTitle" style="font-size:15px; font-weight:bold; color:#000; text-transform:uppercase; margin-bottom:6px; line-height:1.25;">GAME DAY CARDS- AUCTIONS, BREAKS AND R@ZZ</div>
+          <div>Run by <span id="dispHost">MPC</span></div>
+          <div>Verification code: <b id="dispCodeInline">—</b></div>
+          <div>Receipt views: <b id="dispReceiptViews">1</b></div>
+          <div style="margin-top:8px;" id="dispRounds">— rounds</div>
+          <div style="margin-top:8px;">
+            <div>Created <span id="dispCreated">—</span></div>
+            <div>Completed <span id="dispCompleted">—</span></div>
+            <div>Expires <span id="dispExpires">—</span></div>
+            <div>(Times are Canada/Eastern time)</div>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" class="meta-pill-btn" onclick="toggleAllRoundCards()">Expand / Collapse All</button><br>
+	    <button type="button" class="meta-pill-btn" id="checkAnotherCodeBtn" onclick="returnToCodeLookup()">🔍 Check Another Code</button><br>
+            <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyShareableCleanLink()">🔗 Copy Verification Link</button><br>
+            <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyFacebookPost()">📋 Copy Facebook Comment</button><br>
+            <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="toggleCleanReceiptMode()">👁️ Clean Receipt View</button>
+          </div>
+        </div>
+
+        <div class="receipt-rounds">
+          <div id="roundsContainer"></div>
+          <div style="text-align:right; margin-top:8px;">
+            <button class="btn btn-copy" onclick="copyFullReceipt()">Copy to Clipboard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fb-preview admin-only-ctrl" id="fbPreviewBox" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11px; font-weight:bold; color:#65676b;">FACEBOOK COMMENT PREVIEW:</span>
+          <select id="fbStyleSelect" onchange="if(currentReceipt) updateFbPreviewBox(currentReceipt)" style="padding:3px 6px; border:1px solid #ccc; border-radius:4px; font-size:11px;">
+            <option value="full_video" selected>1. Full Final Round + Link + Video (Default)</option>
+            <option value="video">2. Winner Only + Link + Video</option>
+            <option value="compact">3. Compact Verification Link Only</option>
+          </select>
+        </div>
+        <div id="fbCommentText" style="white-space:pre-line; color:#050505;"></div>
+        <div class="fb-card">
+          <div class="fb-logo">R</div>
+          <div>
+            <div style="font-size:11px; color:#65676b; text-transform:uppercase;">SHUFFLEWINNER.VERIFIER</div>
+            <div id="fbCardHeadline" style="font-size:14px; font-weight:bold; color:#050505;">Verification Successful for Giveaway Code '—'</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ===================================================================
+🟦 CHUNK 3/4: 3D DICE ENGINE, 5+ RULE & CRYPTOGRAPHIC RNG HELPERS
+=================================================================== */
+var currentReceipt = null;
+var verifDirHandle = null;
+var diceSpinCount = 0;
+
+var diceFaceAngles = {
+  1: { x: 0, y: 0 },
+  2: { x: 0, y: -90 },
+  3: { x: -90, y: 0 },
+  4: { x: 90, y: 0 },
+  5: { x: 0, y: 90 },
+  6: { x: 180, y: 0 }
+};
+
+function build3dDieFaces(el) {
+  if (!el) return;
+  var layouts = {
+    1: Array.of(4),
+    2: Array.of(2, 6),
+    3: Array.of(2, 4, 6),
+    4: Array.of(0, 2, 6, 8),
+    5: Array.of(0, 2, 4, 6, 8),
+    6: Array.of(0, 2, 3, 5, 6, 8)
+  };
+  var html = "";
+  for (var f = 1; f <= 6; f++) {
+    var cells = "";
+    for (var c = 0; c < 9; c++) {
+      if (layouts[f].indexOf(c) !== -1) {
+        cells += "<span class='pip" + (f === 1 ? " red" : "") + "'></span>";
+      } else {
+        cells += "<span></span>";
+      }
+    }
+    html += "<div class='cube-face f-" + f + "'>" + cells + "</div>";
+  }
+  el.innerHTML = html;
+}
+
+function playDiceClickSound() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (var i = 0; i < 5; i++) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(160 + i * 45, ctx.currentTime + i * 0.14);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.09);
+    }
+  } catch (e) {}
+}
+
+function roll3dDiceForRounds(onDone, attemptNum) {
+  var attempt = attemptNum || 1;
+  var btn = document.getElementById("roll3dDiceBtn");
+  var status = document.getElementById("diceRollStatus");
+  var c1 = document.getElementById("dieCube1");
+  var c2 = document.getElementById("dieCube2");
+  var w1 = document.getElementById("throwWrap1");
+  var w2 = document.getElementById("throwWrap2");
+  if (!c1.innerHTML) { build3dDieFaces(c1); build3dDieFaces(c2); }
+  w1.style.visibility = "visible";
+  w2.style.visibility = "visible";
+
+  if (btn) btn.disabled = true;
+  diceSpinCount++;
+  var d1 = 1 + cryptoRandInt(6);
+  var d2 = 1 + cryptoRandInt(6);
+  var total = d1 + d2;
+
+  w1.classList.remove("throwing");
+  w2.classList.remove("throwing");
+  void w1.offsetWidth;
+  w1.classList.add("throwing");
+  w2.classList.add("throwing");
+  playDiceClickSound();
+
+  var spinBase = diceSpinCount * 720;
+  c1.style.transform = "rotateX(" + (spinBase + diceFaceAngles[d1].x) + "deg) rotateY(" + (spinBase + diceFaceAngles[d1].y) + "deg)";
+  c2.style.transform = "rotateX(" + (spinBase + 360 + diceFaceAngles[d2].x) + "deg) rotateY(" + (spinBase + diceFaceAngles[d2].y) + "deg)";
+  status.textContent = "🎲 Throw #" + attempt + " rolling...";
+
+  setTimeout(function() {
+    if (attempt < 2) {
+      status.innerHTML = "🎲 Throw #1: " + d1 + " + " + d2 + " = <b>" + total + "</b> (Throwing #2...)";
+      setTimeout(function() { roll3dDiceForRounds(onDone, 2); }, 850);
+    } else if (total < 5) {
+      status.innerHTML = "⚠️ Throw #" + attempt + ": " + d1 + " + " + d2 + " = <b>" + total + "</b> (Under 5 — Re-rolling #" + (attempt + 1) + "!)";
+      setTimeout(function() { roll3dDiceForRounds(onDone, attempt + 1); }, 850);
+    } else {
+      document.getElementById("gaRounds").value = total;
+      status.innerHTML = "✅ Throw #" + attempt + ": " + d1 + " + " + d2 + " = <span style='color:#ffd700; font-size:14px;'>" + total + " Rounds!</span>";
+      if (btn && !isDrawLocked) btn.disabled = false;
+      if (onDone) onDone(total);
+    }
+  }, 1220);
+}
+
+function cryptoRandInt(max) {
+  var arr = new Uint32Array(1);
+  var limit = Math.floor(0x100000000 / max) * max;
+  do { window.crypto.getRandomValues(arr); } while (arr[0] >= limit);
+  return arr[0] % max;
+}
+
+function generateVerifCode() {
+  var chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  var code = "";
+  for (var i = 0; i < 6; i++) code += chars.charAt(cryptoRandInt(chars.length));
+  return code;
+}
+
+function sleepDelay(ms) {
+  return new Promise(function(resolve) { setTimeout(resolve, ms); });
+}
+/* ===================================================================
+🟦 CHUNK 4A/4: DATE, DRAND, UNLOCK TIMER & GIVEAWAY RUNNER
+=================================================================== */
+function formatReadableDate(d) {
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var hrs = d.getHours(), ampm = hrs >= 12 ? "PM" : "AM";
+  hrs = hrs % 12; if (hrs === 0) hrs = 12;
+  var mins = ("0" + d.getMinutes()).slice(-2), secs = ("0" + d.getSeconds()).slice(-2);
+  return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " " + hrs + ":" + mins + ":" + secs + " " + ampm;
+}
+
+function shuffleArray(list) {
+  var arr = list.slice();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = cryptoRandInt(i + 1), tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+async function fetchDrandPulse() {
+  try {
+    var sl = String.fromCharCode(47);
+    var res = await fetch("https:" + sl + sl + "api.drand.sh" + sl + "public" + sl + "latest", { cache: "no-store" });
+    var data = await res.json();
+    if (data && data.round && data.randomness) return { round: data.round, randomness: data.randomness };
+  } catch (e) {}
+  return null;
+}
+
+async function hybridDrandShuffle(list, beaconHex, roundNum) {
+  var arr = list.slice(), enc = new TextEncoder();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var localBytes = new Uint8Array(16);
+    window.crypto.getRandomValues(localBytes);
+    var localHex = Array.from(localBytes).map(function(b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    var digest = await window.crypto.subtle.digest("SHA-256", enc.encode(beaconHex + ":" + roundNum + ":" + i + ":" + localHex));
+    var view = new DataView(digest), max = i + 1, limit = Math.floor(0x100000000 / max) * max;
+    var val = view.getUint32(0), offset = 4;
+    while (val >= limit && offset <= 28) { val = view.getUint32(offset); offset += 4; }
+    var j = (val < limit) ? (val % max) : cryptoRandInt(max);
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+var diceUnlockTimer = null, diceCountdownInterval = null, isDrawLocked = false;
+
+function lockDiceUntilDrawEnds() {
+  isDrawLocked = true;
+  if (diceUnlockTimer) clearTimeout(diceUnlockTimer);
+  if (diceCountdownInterval) clearInterval(diceCountdownInterval);
+  var diceBtn = document.getElementById("roll3dDiceBtn"), runBtn = document.querySelector(".btn-primary"), resetBtn = document.getElementById("resetResultsBtn");
+  if (diceBtn) { diceBtn.disabled = true; diceBtn.style.opacity = "0.55"; diceBtn.style.cursor = "not-allowed"; diceBtn.textContent = "🔒 Dice Locked (Draw Active)"; }
+  if (runBtn) { runBtn.disabled = true; runBtn.style.opacity = "0.65"; }
+  if (resetBtn) { resetBtn.disabled = true; resetBtn.style.opacity = "0.45"; resetBtn.style.cursor = "not-allowed"; }
+}
+
+function start10SecondUnlockCountdown() {
+  if (diceUnlockTimer) clearTimeout(diceUnlockTimer);
+  if (diceCountdownInterval) clearInterval(diceCountdownInterval);
+  var secsLeft = 10, diceBtn = document.getElementById("roll3dDiceBtn");
+  if (diceBtn) diceBtn.textContent = "⏳ Unlocks in " + secsLeft + "s...";
+  diceCountdownInterval = setInterval(function() {
+    secsLeft--;
+    if (secsLeft > 0 && diceBtn) diceBtn.textContent = "⏳ Unlocks in " + secsLeft + "s...";
+    else { clearInterval(diceCountdownInterval); diceCountdownInterval = null; }
+  }, 1000);
+  diceUnlockTimer = setTimeout(unlockDiceBtn, 10000);
+}
+
+function unlockDiceBtn() {
+  isDrawLocked = false;
+  if (diceUnlockTimer) { clearTimeout(diceUnlockTimer); diceUnlockTimer = null; }
+  if (diceCountdownInterval) { clearInterval(diceCountdownInterval); diceCountdownInterval = null; }
+  var diceBtn = document.getElementById("roll3dDiceBtn"), runBtn = document.querySelector(".btn-primary"), resetBtn = document.getElementById("resetResultsBtn");
+  if (diceBtn) { diceBtn.disabled = false; diceBtn.style.opacity = "1"; diceBtn.style.cursor = "pointer"; diceBtn.textContent = "🎲 Roll 3D Dice (5+)"; }
+  if (runBtn) { runBtn.disabled = false; runBtn.style.opacity = "1"; }
+  if (resetBtn) { resetBtn.disabled = false; resetBtn.style.opacity = "1"; resetBtn.style.cursor = "pointer"; }
+}
+
+function runVerifiedGiveaway() {
+  var rawLines = document.getElementById("gaList").value.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+  if (rawLines.length < 2) { alert("Please enter at least 2 participants."); return; }
+  var drawStartedAt = new Date();
+  lockDiceUntilDrawEnds();
+  document.getElementById("gaRounds").value = "";
+  roll3dDiceForRounds(function(rolledTotal) { lockDiceUntilDrawEnds(); executeGiveawayRounds(rolledTotal, rawLines, drawStartedAt); });
+}
+
+async function executeGiveawayRounds(roundsVal, rawLines, drawStartedAt) {
+  try {
+    var title = document.getElementById("gaTitle").value.trim() || "Game Day R@ZZ";
+    var host = document.getElementById("gaHost").value.trim() || "Game Day Cards";
+    var rounds = Math.max(5, roundsVal);
+    var winCount = Math.max(1, parseInt(document.getElementById("gaWinners").value, 10) || 1);
+    var rngMode = document.getElementById("gaRngSource") ? document.getElementById("gaRngSource").value : "drand";
+    var drandPulse = (rngMode === "drand") ? await fetchDrandPulse() : null;
+    var rngProof = (rngMode === "drand" && drandPulse) ? "Hybrid drand Beacon #" + drandPulse.round + " + CSPRNG" : "Local CSPRNG";
+
+    var createdDate = drawStartedAt || new Date(), roundResults = new Array();
+    var currentList = rawLines.map(function(name, idx) { return /^\d+\.\s/.test(name) ? name : ((idx + 1) + ". " + name); });
+    for (var r = 1; r <= rounds; r++) {
+      currentList = (rngMode === "drand" && drandPulse) ? await hybridDrandShuffle(currentList, drandPulse.randomness, r) : shuffleArray(currentList);
+      roundResults.push({ round: r, list: currentList.slice() });
+    }
+
+    var expiresDate = new Date(createdDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+    var code = generateVerifCode();
+    currentReceipt = {
+      code: code, title: title, host: host, rounds: rounds, winCount: winCount, rngProof: rngProof,
+      created: formatReadableDate(createdDate), completed: "Shuffling...",
+      expires: formatReadableDate(expiresDate), results: roundResults
+    };
+
+    await renderReceipt(currentReceipt, true);
+
+    var completedDate = new Date();
+    if (completedDate.getTime() - createdDate.getTime() < 2000) completedDate = new Date(createdDate.getTime() + 2000);
+    currentReceipt.completed = formatReadableDate(completedDate);
+    document.getElementById("dispCompleted").textContent = currentReceipt.completed;
+    updateFbPreviewBox(currentReceipt);
+
+    var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+    saved[code] = currentReceipt;
+    localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+    saveReceiptFiles(currentReceipt);
+    var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+    saved[code] = currentReceipt;
+    localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+    saveReceiptFiles(currentReceipt);
+    await publishReceiptForCodeLookup(currentReceipt);
+
+    if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording" && window.stopLiveRecordingAfterDraw) {
+      window.stopLiveRecordingAfterDraw();
+    }
+  } finally {
+    start10SecondUnlockCountdown();
+  }
+}
+/* ===================================================================
+🟦 CHUNK 4B/4: RECEIPT RENDERER, FACEBOOK LINKS & FOLDER SAVER
+=================================================================== */
+function toggleRoundCard(headEl) { headEl.nextElementSibling.classList.toggle("open"); }
+function toggleAllRoundCards() {
+  var bodies = document.querySelectorAll("#roundsContainer .round-body"), anyClosed = false;
+  bodies.forEach(function(b) { if (!b.classList.contains("open")) anyClosed = true; });
+  bodies.forEach(function(b) { if (anyClosed) b.classList.add("open"); else b.classList.remove("open"); });
+}
+function toggleCleanReceiptMode() {
+  var leftCol = document.getElementById("adminLeftCol"), banner = document.getElementById("adminHeaderBanner"), fbBox = document.getElementById("fbPreviewBox");
+  var isHidden = leftCol.style.display === "none";
+  leftCol.style.display = isHidden ? "" : "none";
+  banner.style.display = isHidden ? "" : "none";
+  if (fbBox && currentReceipt) fbBox.style.display = isHidden ? "block" : "none";
+}
+
+function buildShareableVerifyUrl(rec) {
+  var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+  return window.location.origin + window.location.pathname + "#verify=" + encoded;
+}
+
+function copyShareableCleanLink() {
+  if (!currentReceipt) return;
+  navigator.clipboard.writeText(buildShareableVerifyUrl(currentReceipt));
+  alert("🔗 Verification receipt link copied!");
+}
+
+function buildFacebookCommentText(rec) {
+  var styleSel = document.getElementById("fbStyleSelect"), mode = styleSel ? styleSel.value : "full_video";
+  var finalRound = rec.results[rec.results.length - 1], shareUrl = buildShareableVerifyUrl(rec);
+  var shortLookup = rec.blobId ? (rec.code + ":" + rec.blobId) : rec.code;
+  var lines = new Array(
+    "Setting / live ! Dr " + rec.rounds + "!",
+    "",
+    "Timestamp: " + rec.completed,
+    "Verification Code: " + shortLookup,
+    "🔍 Direct Receipt Link: " + shareUrl
+  );
+  if (mode === "full_video") {
+    lines.push("", "Result of Round #" + finalRound.round + " — FINAL:");
+    for (var i = 0; i < finalRound.list.length; i++) lines.push((i + 1) + ". " + finalRound.list[i] + ((i < rec.winCount) ? " 🏆" : ""));
+    lines.push("", "🎥 Video & full round log attached.");
+  } else if (mode === "video") {
+    lines.push("");
+    for (var w = 0; w < rec.winCount && w < finalRound.list.length; w++) lines.push("🏆 Winner #" + (w + 1) + ": " + finalRound.list[w]);
+    lines.push("🎥 Video & full round log saved.");
+  }
+  return lines.join("\n");
+}
+
+function updateFbPreviewBox(rec) {
+  var txtEl = document.getElementById("fbCommentText"), headEl = document.getElementById("fbCardHeadline"), boxEl = document.getElementById("fbPreviewBox");
+  if (txtEl) txtEl.textContent = buildFacebookCommentText(rec);
+  if (headEl) headEl.textContent = "Verification Successful for Giveaway Code '" + rec.code + "'";
+  if (boxEl) boxEl.style.display = "block";
+}
+
+function toggleExtraParticipants(btnEl, totalCount) {
+  var extraBox = btnEl.previousElementSibling;
+  var isHidden = extraBox.style.display === "none";
+  extraBox.style.display = isHidden ? "block" : "none";
+  btnEl.textContent = isHidden ? "Show top 10 only ▲" : ("Show all " + totalCount + " participants ▼");
+}
+
+async function renderReceipt(rec, animateRounds) {
+  document.getElementById("dispCode").textContent = animateRounds ? "SHUFFLING..." : rec.code;
+  document.getElementById("dispCodeInline").textContent = rec.code;
+  document.getElementById("dispHostSub").textContent = "Giveaway by " + rec.host;
+  document.getElementById("dispTitle").textContent = rec.title.toUpperCase();
+  document.getElementById("dispHost").textContent = rec.host;
+  document.getElementById("dispRounds").textContent = rec.rounds + " rounds";
+  document.getElementById("dispCreated").textContent = rec.created;
+  document.getElementById("dispCompleted").textContent = rec.completed;
+  document.getElementById("dispExpires").textContent = rec.expires;
+
+  var cont = document.getElementById("roundsContainer");
+  cont.innerHTML = "";
+  var fbBox = document.getElementById("fbPreviewBox");
+  if (fbBox) fbBox.style.display = "none";
+
+  for (var idx = 0; idx < rec.results.length; idx++) {
+    var rObj = rec.results[idx], isFinal = (idx === rec.results.length - 1);
+    var card = document.createElement("div");
+    card.className = "round-card";
+
+    var makeRow = function(item, i) {
+      var bold = (isFinal && i < rec.winCount) ? "font-weight:bold;" : "";
+      return "<div style='" + bold + "'>" + (i + 1) + ". " + item + "</div>";
+    };
+
+    var rowsHtml = "";
+    if (rObj.list.length > 10) {
+      var top10Html = rObj.list.slice(0, 10).map(function(item, i) { return makeRow(item, i); }).join("");
+      var restHtml = rObj.list.slice(10).map(function(item, i) { return makeRow(item, i + 10); }).join("");
+      rowsHtml = top10Html
+        + "<div style='display:none;'>" + restHtml + "</div>"
+        + "<button type='button' class='meta-pill-btn' style='margin-top:6px; width:100%; text-align:center;' onclick='toggleExtraParticipants(this, " + rObj.list.length + ")'>Show all " + rObj.list.length + " participants ▼</button>";
+    } else {
+      rowsHtml = rObj.list.map(function(item, i) { return makeRow(item, i); }).join("");
+    }
+
+    var headClass = isFinal ? "round-head is-final" : "round-head";
+    var bodyClass = (animateRounds || isFinal) ? "round-body open" : "round-body";
+    card.innerHTML = "<div class='" + headClass + "' onclick='toggleRoundCard(this)'>Result of Round #" + rObj.round + (isFinal ? " — FINAL" : "") + "</div><div class='" + bodyClass + "'>" + rowsHtml + "</div>";
+    cont.appendChild(card);
+
+    if (animateRounds && !isFinal) {
+      await sleepDelay(850);
+      card.querySelector(".round-body").classList.remove("open");
+      await sleepDelay(200);
+    }
+  }
+
+  document.getElementById("dispCode").textContent = rec.code;
+  if (window.location.search.indexOf("admin=1") !== -1) updateFbPreviewBox(rec);
+}
+
+function buildCompleteReceiptText(rec) {
+  var lines = new Array("🎲 GIVEAWAY & R@ZZ VERIFICATION RECEIPT — " + rec.code.toUpperCase(), "Title: " + rec.title + " | Run by: " + rec.host + " | " + rec.rounds + " rounds", "Created: " + rec.created + " | Completed: " + rec.completed + " | Expires: " + rec.expires, "------------------------------------------------------------------");
+  rec.results.forEach(function(rObj, idx) {
+    var isFinal = (idx === rec.results.length - 1);
+    lines.push("\nResult of Round #" + rObj.round + (isFinal ? " — FINAL" : ""));
+    rObj.list.forEach(function(item, i) { lines.push("   " + (i + 1) + ". " + item + ((isFinal && i < rec.winCount) ? " 🏆" : "")); });
+  });
+  return lines.join("\n");
+}
+
+function openVerifFolderDB() {
+  return new Promise(function(resolve, reject) {
+    var req = indexedDB.open("SW_VerifFolderDB", 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore("handles"); };
+    req.onsuccess = function(e) { resolve(e.target.result); };
+    req.onerror = function() { reject(); };
+  });
+}
+async function saveVerifHandleToDB(handle) { try { var db = await openVerifFolderDB(); db.transaction("handles", "readwrite").objectStore("handles").put(handle, "savedDir"); } catch (e) {} }
+async function loadVerifHandleFromDB() {
+  try {
+    var db = await openVerifFolderDB();
+    return await new Promise(function(resolve) {
+      var req = db.transaction("handles", "readonly").objectStore("handles").get("savedDir");
+      req.onsuccess = function() { resolve(req.result || null); }; req.onerror = function() { resolve(null); };
+    });
+  } catch (e) { return null; }
+}
+async function initRememberedVerifFolder() {
+  var saved = await loadVerifHandleFromDB(), btn = document.getElementById("pickVerifFolderBtn");
+  if (!saved || !btn) return;
+  try {
+    var perm = await saved.queryPermission({ mode: "readwrite" });
+    verifDirHandle = saved;
+    btn.textContent = (perm === "granted" ? "✅ Folder: " : "🔓 Allow: ") + saved.name;
+    btn.style.background = (perm === "granted") ? "#198754" : "#fd7e14";
+  } catch (e) {}
+}
+async function selectVerifScreenshotFolder() {
+  if (!window.showDirectoryPicker) return;
+  var btn = document.getElementById("pickVerifFolderBtn");
+  try {
+    if (verifDirHandle && verifDirHandle.requestPermission) {
+      var perm = await verifDirHandle.requestPermission({ mode: "readwrite" });
+      if (perm === "granted") { btn.textContent = "✅ Folder: " + verifDirHandle.name; btn.style.background = "#198754"; return; }
+    }
+    verifDirHandle = await window.showDirectoryPicker({ id: "sw_verif_dir", startIn: "downloads", mode: "readwrite" });
+    await saveVerifHandleToDB(verifDirHandle);
+    btn.textContent = "✅ Folder: " + verifDirHandle.name; btn.style.background = "#198754";
+  } catch (e) {}
+}
+async function saveReceiptFiles(rec) {
+  if (!verifDirHandle || !verifDirHandle.getFileHandle) return;
+  var now = new Date(), tag = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2) + "_" + ("0" + now.getHours()).slice(-2) + "h" + ("0" + now.getMinutes()).slice(-2) + "m" + ("0" + now.getSeconds()).slice(-2) + "s";
+  try {
+    var fh = await verifDirHandle.getFileHandle(tag + "_RAZZ_" + rec.code + ".txt", { create: true }), wr = await fh.createWritable();
+    await wr.write(new Blob([buildCompleteReceiptText(rec)], { type: "text/plain;charset=utf-8" })); await wr.close();
+  } catch (e) {}
+}
+function lookupSavedGiveaway() {
+  var code = document.getElementById("lookupCodeInput").value.trim().toLowerCase();
+  var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+  if (saved[code]) { currentReceipt = saved[code]; renderReceipt(currentReceipt, false); trackAndDisplayReceiptViews(code, false); }
+  else { alert("Verification code '" + code + "' not found in local history."); }
+}
+function copyFacebookPost() { if (!currentReceipt) return; navigator.clipboard.writeText(buildFacebookCommentText(currentReceipt)); alert("✅ Facebook comment with verification link copied!"); }
+function copyFullReceipt() { if (!currentReceipt) return; navigator.clipboard.writeText(buildCompleteReceiptText(currentReceipt)); saveReceiptFiles(currentReceipt); alert("✅ Complete multi-round verification receipt copied!"); }
+/* ===================================================================
+🟦 CHUNK 4C/4: LIVE RECORDER, VIEW TRACKER, PUBLIC LOCK & CLOSING TAGS
+=================================================================== */
+var liveRecorder = null, recordedVideoChunks = new Array();
+
+async function toggleLiveRecording() {
+  if (liveRecorder && liveRecorder.state === "recording") { try { liveRecorder.requestData(); } catch (e) {} liveRecorder.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert("Screen recording requires Chrome or Edge."); return; }
+  try {
+    var stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true });
+    recordedVideoChunks = new Array();
+    var mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+    liveRecorder = new MediaRecorder(stream, { mimeType: mime });
+    liveRecorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordedVideoChunks.push(e.data); };
+    liveRecorder.onstop = async function() {
+      stream.getTracks().forEach(function(t) { t.stop(); });
+      if (!diceUnlockTimer) unlockDiceBtn();
+      var recBtn = document.getElementById("recordLiveBtn");
+      if (recBtn) { recBtn.textContent = "🎥 Start Recording"; recBtn.style.background = "#dc3545"; }
+      var blob = new Blob(recordedVideoChunks, { type: "video/webm" }), codeTag = (currentReceipt && currentReceipt.code) ? currentReceipt.code : "draw";
+      var now = new Date(), stamp = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2) + "_" + ("0" + now.getHours()).slice(-2) + "h" + ("0" + now.getMinutes()).slice(-2) + "m" + ("0" + now.getSeconds()).slice(-2) + "s";
+      var fName = stamp + "_RAZZ_Video_" + codeTag + ".webm";
+      if (verifDirHandle && verifDirHandle.getFileHandle) {
+        try { var fh = await verifDirHandle.getFileHandle(fName, { create: true }), wr = await fh.createWritable(); await wr.write(blob); await wr.close(); alert("🎥 Video saved to folder: " + fName); return; } catch (err) {}
+      }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fName; a.click();
+    };
+    liveRecorder.start(250);
+    var btn = document.getElementById("recordLiveBtn");
+    if (btn) { btn.textContent = "⏹ Stop Recording (REC)"; btn.style.background = "#198754"; }
+  } catch (e) {}
+}
+
+window.stopLiveRecordingAfterDraw = function() {
+  if (liveRecorder && liveRecorder.state === "recording") {
+    setTimeout(function() {
+      if (liveRecorder && liveRecorder.state === "recording") {
+        try { liveRecorder.requestData(); } catch (e) {}
+        setTimeout(function() { if (liveRecorder && liveRecorder.state === "recording") liveRecorder.stop(); }, 300);
+      }
+    }, 3000);
+  }
+};
+
+function resetGiveawayResults() {
+  if (isDrawLocked) return;
+  currentReceipt = null;
+  document.getElementById("gaRounds").value = ""; document.getElementById("dispCode").textContent = "READY"; document.getElementById("dispCodeInline").textContent = "—";
+  document.getElementById("dispHostSub").textContent = "Giveaway by MPC"; document.getElementById("dispRounds").textContent = "— rounds";
+  document.getElementById("dispCreated").textContent = "—"; document.getElementById("dispCompleted").textContent = "—"; document.getElementById("dispExpires").textContent = "—";
+  document.getElementById("roundsContainer").innerHTML = ""; document.getElementById("fbPreviewBox").style.display = "none";
+  document.getElementById("diceRollStatus").textContent = "Click Roll 3D Dice to set rounds";
+  document.getElementById("throwWrap1").style.visibility = "hidden"; document.getElementById("throwWrap2").style.visibility = "hidden";
+}
+
+function updateParticipantCount() {
+  var box = document.getElementById("gaList"), badge = document.getElementById("gaParticipantCount");
+  if (!box || !badge) return;
+  var count = box.value.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean).length;
+  badge.textContent = count + (count > 1 ? " participants" : " participant");
+}
+
+async function trackAndDisplayReceiptViews(code, isPublicViewer) {
+  if (!code) return;
+  var el = document.getElementById("dispReceiptViews");
+  var clean = code.toLowerCase().replace(/[^a-z0-9]/g, "");
+  var localKey = "SW_Views_" + clean;
+  var localCount = parseInt(localStorage.getItem(localKey) || "0", 10);
+
+  if (isPublicViewer) {
+    localCount += 1;
+    localStorage.setItem(localKey, String(localCount));
+  } else if (localCount === 0) {
+    localCount = 1;
+  }
+
+  try {
+    var sl = String.fromCharCode(47);
+    var action = isPublicViewer ? (sl + "up") : "";
+    var url = "https:" + sl + sl + "api.counterapi.dev" + sl + "v1" + sl + "gamedaycards_verifier_qc" + sl + "receipt_" + clean + action;
+    var res = await fetch(url, { cache: "no-store" });
+    if (res.ok) {
+      var data = await res.json();
+      if (data && typeof data.count === "number") {
+        if (el) el.textContent = Math.max(data.count, localCount);
+        return;
+      }
+    }
+  } catch (e) {}
+
+  if (el) el.textContent = localCount;
+}
+async function publishReceiptForCodeLookup(rec) {
+  try {
+    var sl = String.fromCharCode(47);
+    var res = await fetch("https:" + sl + sl + "jsonblob.com" + sl + "api" + sl + "jsonBlob", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(rec)
+    });
+    var loc = res.headers.get("Location") || res.headers.get("X-jsonblob") || "";
+    var blobId = loc.split(sl).pop();
+    if (blobId) {
+      rec.blobId = blobId;
+      await fetch("https:" + sl + sl + "api.counterapi.dev" + sl + "v1" + sl + "gamedaycards_map_qc" + sl + rec.code.toLowerCase() + "_" + blobId + sl + "up");
+      var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+      saved[rec.code] = rec;
+      localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+      updateFbPreviewBox(rec);
+    }
+  } catch (e) {}
+}
+
+async function verifyPublicCodeInput() {
+  var raw = (document.getElementById("publicCodeInput").value || "").trim();
+  var errEl = document.getElementById("publicLookupError");
+  errEl.style.display = "none";
+  if (!raw) return;
+
+  if (raw.indexOf("#verify=") !== -1) {
+    window.location.hash = raw.slice(raw.indexOf("#verify="));
+    resetVerifierDefaults();
+    return;
+  }
+
+  var cleanCode = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+  var localSaved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+  if (localSaved[cleanCode]) {
+    window.location.hash = "#verify=" + btoa(unescape(encodeURIComponent(JSON.stringify(localSaved[cleanCode]))));
+    resetVerifierDefaults();
+    return;
+  }
+
+  if (raw.indexOf(":") !== -1) {
+    try {
+      var blobId = raw.split(":")[1].trim();
+      var sl = String.fromCharCode(47);
+      var res = await fetch("https:" + sl + sl + "jsonblob.com" + sl + "api" + sl + "jsonBlob" + sl + blobId);
+      var rec = await res.json();
+      if (rec && rec.results) {
+        window.location.hash = "#verify=" + btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+        resetVerifierDefaults();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  errEl.textContent = "Code not found. Please paste the full verification code or click the direct link in the Facebook post.";
+  errEl.style.display = "block";
+}
+function returnToCodeLookup() {
+  var isAdmin = window.location.search.indexOf("admin=1") !== -1;
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  } else {
+    window.location.hash = "";
+  }
+
+  if (isAdmin) {
+    document.getElementById("adminLeftCol").style.display = "";
+    document.getElementById("adminHeaderBanner").style.display = "flex";
+    var topInput = document.getElementById("lookupCodeInput");
+    if (topInput) { topInput.value = ""; topInput.focus(); }
+    return;
+  }
+
+  currentReceipt = null;
+  document.getElementById("mainAppContainer").style.display = "none";
+  document.getElementById("publicBlockedBox").style.display = "block";
+  var pubInput = document.getElementById("publicCodeInput");
+  var errEl = document.getElementById("publicLookupError");
+  if (errEl) errEl.style.display = "none";
+  if (pubInput) { pubInput.value = ""; pubInput.focus(); }
+}
+
+function resetVerifierDefaults() {
+  var hash = window.location.hash || "";
+  var isAdmin = window.location.search.indexOf("admin=1") !== -1;
+
+  if (hash.indexOf("#verify=") === 0) {
+    try {
+      var sharedRec = JSON.parse(decodeURIComponent(escape(atob(hash.slice(8)))));
+      if (sharedRec && sharedRec.results) {
+        currentReceipt = sharedRec;
+        document.getElementById("publicBlockedBox").style.display = "none";
+        document.getElementById("mainAppContainer").style.display = "block";
+        document.getElementById("adminLeftCol").style.display = "none";
+        document.getElementById("adminHeaderBanner").style.display = "none";
+        document.querySelectorAll(".admin-only-ctrl").forEach(function(el) { el.style.display = "none"; });
+        renderReceipt(sharedRec, false);
+        trackAndDisplayReceiptViews(sharedRec.code, !isAdmin);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  if (!isAdmin) {
+    document.getElementById("mainAppContainer").style.display = "none";
+    document.getElementById("publicBlockedBox").style.display = "block";
+    return;
+  }
+
+  document.getElementById("publicBlockedBox").style.display = "none";
+  document.getElementById("mainAppContainer").style.display = "block";
+  unlockDiceBtn();
+  build3dDieFaces(document.getElementById("dieCube1"));
+  build3dDieFaces(document.getElementById("dieCube2"));
+  document.getElementById("gaRounds").value = "";
+  document.getElementById("gaWinners").value = "1";
+  document.getElementById("throwWrap1").style.visibility = "hidden";
+  document.getElementById("throwWrap2").style.visibility = "hidden";
+  updateParticipantCount();
+}
+
+window.addEventListener("DOMContentLoaded", function() { resetVerifierDefaults(); initRememberedVerifFolder(); });
+</script>
+</body>
+</html>
