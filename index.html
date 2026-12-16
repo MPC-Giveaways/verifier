@@ -85,7 +85,7 @@
     </div>
 
     <div style="text-align:center; background:rgba(0,0,0,0.22); padding:10px 18px; border-radius:8px; border:1px solid rgba(255,215,0,0.35);">
-      <div style="font-size:11px; font-weight:bold; color:#ffd700; margin-bottom:6px;">🎲 3D DICE ROUND ROLLER (5+ FROM 2ND THROW)</div>
+            <div id="diceBannerTitle" style="font-size:11px; font-weight:bold; color:#ffd700; margin-bottom:6px;">🎲 3D DICE ROUND ROLLER (5+ FROM 2ND THROW)</div>
       <div class="dice-track">
         <div id="throwWrap1" style="visibility:hidden;"><div class="cube-wrap" id="dieCube1"></div></div>
         <div id="throwWrap2" style="visibility:hidden;"><div class="cube-wrap" id="dieCube2"></div></div>
@@ -363,11 +363,14 @@ function getMinRollRule() {
 
 function updateMinRollLabels() {
   var minR = getMinRollRule();
+  var banner = document.getElementById("diceBannerTitle");
+  if (banner) banner.textContent = "🎲 3D DICE ROUND ROLLER (" + minR + "+ FROM 2ND THROW)";
   var lbl = document.getElementById("gaRoundsLabel");
   if (lbl) lbl.textContent = "Rounds (" + minR + "+ Rule)";
   var btn = document.getElementById("roll3dDiceBtn");
   if (btn && !isDrawLocked) btn.textContent = "🎲 Roll 3D Dice (" + minR + "+)";
 }
+
 
 function roll3dDiceForRounds(onDone, attemptNum) {
   var attempt = attemptNum || 1;
