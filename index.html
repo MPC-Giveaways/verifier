@@ -507,12 +507,44 @@ function buildFacebookCommentText(rec) {
   return lines.join("\n");
 }
 
+function toggleFbPreviewExtra(btnEl, totalCount) {
+  var extraEl = btnEl.previousElementSibling;
+  var isHidden = extraEl.style.display === "none";
+  extraEl.style.display = isHidden ? "inline" : "none";
+  btnEl.textContent = isHidden ? "Show top 10 only ▲" : ("Show all " + totalCount + " participants ▼");
+}
+
 function updateFbPreviewBox(rec) {
   var txtEl = document.getElementById("fbCommentText"), headEl = document.getElementById("fbCardHeadline"), boxEl = document.getElementById("fbPreviewBox");
-  if (txtEl) txtEl.textContent = buildFacebookCommentText(rec);
+  var fullText = buildFacebookCommentText(rec);
+  if (txtEl) {
+    var lines = fullText.split("\n");
+    var finalHeaderIdx = lines.findIndex(function(l) { return l.indexOf("Result of Round #") === 0; });
+    if (finalHeaderIdx !== -1 && lines.length > finalHeaderIdx + 12) {
+      var topLines = lines.slice(0, finalHeaderIdx + 11).join("\n");
+      var restLines = "\n" + lines.slice(finalHeaderIdx + 11).join("\n");
+      var totalCount = rec.results[rec.results.length - 1].list.length;
+      txtEl.innerHTML = "";
+      txtEl.appendChild(document.createTextNode(topLines));
+      var extraSpan = document.createElement("span");
+      extraSpan.style.display = "none";
+      extraSpan.textContent = restLines;
+      txtEl.appendChild(extraSpan);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "meta-pill-btn";
+      btn.style.cssText = "display:block; margin-top:6px; width:100%; text-align:center;";
+      btn.textContent = "Show all " + totalCount + " participants ▼";
+      btn.onclick = function() { toggleFbPreviewExtra(btn, totalCount); };
+      txtEl.appendChild(btn);
+    } else {
+      txtEl.textContent = fullText;
+    }
+  }
   if (headEl) headEl.textContent = "Verification Successful for Giveaway Code '" + rec.code + "'";
   if (boxEl) boxEl.style.display = "block";
 }
+
 
 function toggleExtraParticipants(btnEl, totalCount) {
   var extraBox = btnEl.previousElementSibling;
