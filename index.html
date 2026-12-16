@@ -921,7 +921,7 @@ async function fetchRemoteReceiptByBlobId(msgId) {
   if (!pasteId) return null;
   try {
     var sl = String.fromCharCode(47);
-    var res = await fetch("https:" + sl + sl + "paste.rs" + sl + pasteId, { cache: "no-store" });
+    var res = await fetch("https:" + sl + sl + "dpaste.com" + sl + pasteId + ".txt", { cache: "no-store" });
     if (res.ok) {
       var text = await res.text();
       var rec = unpackReceiptCompact(JSON.parse(text), code + "_" + pasteId);
@@ -935,12 +935,17 @@ async function publishReceiptForCodeLookup(rec) {
   try {
     var sl = String.fromCharCode(47);
     var compactStr = JSON.stringify(packReceiptCompact(rec));
-    var res = await fetch("https:" + sl + sl + "paste.rs" + sl, {
+    var form = new URLSearchParams();
+    form.append("content", compactStr);
+    form.append("syntax", "json");
+    form.append("expiry_days", "30");
+    var res = await fetch("https:" + sl + sl + "dpaste.com" + sl + "api" + sl + "v2" + sl, {
       method: "POST",
-      body: compactStr
+      body: form
     });
     if (res.ok) {
-      var urlText = (await res.text()).trim();
+      var data = await res.json();
+      var urlText = (data && data.url) ? data.url.trim().replace(/\/+$/, "") : "";
       var pasteId = urlText.split(sl).pop();
       if (pasteId) {
         rec.blobId = rec.code.toLowerCase() + "_" + pasteId;
@@ -953,6 +958,7 @@ async function publishReceiptForCodeLookup(rec) {
     }
   } catch (e) {}
 }
+
 
 function showPublicReceiptScreen(rec, isAdmin) {
   currentReceipt = rec;
