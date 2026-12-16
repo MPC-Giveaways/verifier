@@ -569,10 +569,7 @@ function toggleCleanReceiptMode() {
 
 function buildShareableVerifyUrl(rec) {
   var base = window.location.origin + window.location.pathname;
-  if (rec.blobId) return base + "#id=" + rec.blobId;
-  var compactJson = JSON.stringify(packReceiptCompact(rec));
-  var encoded = btoa(unescape(encodeURIComponent(compactJson)));
-  return base + "#verify=" + encoded;
+  return base + "#id=" + rec.code.toLowerCase();
 }
 
 function copyShareableCleanLink() {
@@ -953,30 +950,37 @@ async function fetchRemoteReceiptByBlobId(codeOrId) {
 }
 
 async function publishReceiptForCodeLookup(rec) {
-  try {
-    var sl = String.fromCharCode(47);
-    var cleanCode = rec.code.toLowerCase();
-    var res = await fetch("https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(packReceiptCompact(rec))
-    });
-    if (res.ok) {
-      var data = await res.json();
-      if (data && data.storage_id) {
-        await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_idx_" + cleanCode, {
-          method: "POST",
-          body: data.storage_id
-        });
-        rec.blobId = cleanCode;
-        document.getElementById("dispCodeInline").textContent = cleanCode;
-        var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-        saved[rec.code] = rec;
-        localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
-        updateFbPreviewBox(rec);
+  var sl = String.fromCharCode(47);
+  var cleanCode = rec.code.toLowerCase();
+  var compactStr = JSON.stringify(packReceiptCompact(rec));
+  var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+  saved[rec.code] = rec;
+  localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      var res = await fetch("https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: compactStr
+      });
+      if (res.ok) {
+        var data = await res.json();
+        if (data && data.storage_id) {
+          await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_idx_" + cleanCode, {
+            method: "POST",
+            body: data.storage_id
+          });
+          rec.blobId = cleanCode;
+          saved[rec.code] = rec;
+          localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+          document.getElementById("dispCodeInline").textContent = cleanCode;
+          updateFbPreviewBox(rec);
+          return;
+        }
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
 }
 
 
