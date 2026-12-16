@@ -917,21 +917,15 @@ async function fetchRemoteReceiptByBlobId(msgId) {
   if (!msgId) return null;
   var parts = msgId.split("_");
   var code = parts[0].toLowerCase();
-  var id = parts[1] || "";
+  var pasteId = parts[1] || "";
+  if (!pasteId) return null;
   try {
     var sl = String.fromCharCode(47);
-    var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + code + sl + "json?poll=1&since=all", { cache: "no-store" });
+    var res = await fetch("https:" + sl + sl + "paste.rs" + sl + pasteId, { cache: "no-store" });
     if (res.ok) {
       var text = await res.text();
-      var lines = text.trim().split("\n");
-      for (var i = lines.length - 1; i >= 0; i--) {
-        if (!lines[i]) continue;
-        var row = JSON.parse(lines[i]);
-        if (row && row.message && (!id || row.id === id)) {
-          var rec = unpackReceiptCompact(JSON.parse(row.message), code + "_" + row.id);
-          if (rec && rec.results) return rec;
-        }
-      }
+      var rec = unpackReceiptCompact(JSON.parse(text), code + "_" + pasteId);
+      if (rec && rec.results) return rec;
     }
   } catch (e) {}
   return null;
@@ -941,14 +935,15 @@ async function publishReceiptForCodeLookup(rec) {
   try {
     var sl = String.fromCharCode(47);
     var compactStr = JSON.stringify(packReceiptCompact(rec));
-    var res = await fetch("https:" + sl + sl + "ntfy.sh" + sl + "sw_qc_verif_" + rec.code.toLowerCase(), {
+    var res = await fetch("https:" + sl + sl + "paste.rs" + sl, {
       method: "POST",
       body: compactStr
     });
     if (res.ok) {
-      var data = await res.json();
-      if (data && data.id) {
-        rec.blobId = rec.code.toLowerCase() + "_" + data.id;
+      var urlText = (await res.text()).trim();
+      var pasteId = urlText.split(sl).pop();
+      if (pasteId) {
+        rec.blobId = rec.code.toLowerCase() + "_" + pasteId;
         document.getElementById("dispCodeInline").textContent = rec.blobId;
         var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
         saved[rec.code] = rec;
