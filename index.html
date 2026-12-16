@@ -620,7 +620,7 @@ function buildFacebookCommentText(rec) {
     if (finalRound.list.length > 10) {
       lines.push("... (+ " + (finalRound.list.length - 10) + " more — click Direct Receipt Link above to view all " + finalRound.list.length + " participants)");
     }
-    if (rec.hasVideo) lines.push("", "🎥 Video & full round log attached.");
+    if (rec.hasVideo) lines.push("", "🎥 Video & full round log attached in the reply post.");
   } else if (mode === "video") {
     lines.push("");
     for (var w = 0; w < rec.winCount && w < finalRound.list.length; w++) {
