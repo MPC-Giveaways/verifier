@@ -4,6 +4,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<title>Shuffle Winner — Giveaway & R@zz Verifier</title>
 <meta property="og:site_name" content="SHUFFLEWINNER.VERIFIER">
 <meta property="og:title" content="Verification Successful for Giveaway">
 <meta property="og:description" content="Click to view all participants & the official multi-round cryptographic verification receipt.">
@@ -955,18 +957,9 @@ async function publishReceiptForCodeLookup(rec) {
     }
   } catch (e) {}
 }
-  if (binId) {
-    rec.blobId = rec.code.toLowerCase() + "_" + binId;
-    document.getElementById("dispCodeInline").textContent = rec.blobId;
-    var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
-    saved[rec.code] = rec;
-    localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
-    updateFbPreviewBox(rec);
-  }
-}
-
 
 function showPublicReceiptScreen(rec, isAdmin) {
+
   currentReceipt = rec;
   document.getElementById("publicBlockedBox").style.display = "none";
   document.getElementById("mainAppContainer").style.display = "block";
