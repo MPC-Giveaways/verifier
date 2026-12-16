@@ -918,57 +918,43 @@ async function fetchRemoteReceiptByBlobId(msgId) {
   if (!msgId) return null;
   var parts = msgId.split("_");
   var code = parts[0].toLowerCase();
-  var binId = parts[1] || "";
-  if (!binId) return null;
-  var sl = String.fromCharCode(47);
-  var urls = [
-    "https:" + sl + sl + "jsonhosting.com" + sl + "get" + sl + binId,
-    "https:" + sl + sl + "https://extendsclass.com" + sl + "bin" + sl + binId
-  ];
-  for (var i = 0; i < urls.length; i++) {
-    try {
-      var res = await fetch(urls[i], { cache: "no-store" });
-      if (res.ok) {
-        var data = await res.json();
-        var rec = unpackReceiptCompact(data, code + "_" + binId);
-        if (rec && rec.results) return rec;
-      }
-    } catch (e) {}
-  }
+  var storageId = parts[1] || "";
+  if (!storageId) return null;
+  try {
+    var sl = String.fromCharCode(47);
+    var url = "https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage" + sl + storageId;
+    var res = await fetch(url, { cache: "no-store" });
+    if (res.ok) {
+      var data = await res.json();
+      var rec = unpackReceiptCompact(data, code + "_" + storageId);
+      if (rec && rec.results) return rec;
+    }
+  } catch (e) {}
   return null;
 }
 
 async function publishReceiptForCodeLookup(rec) {
-  var sl = String.fromCharCode(47);
-  var compactStr = JSON.stringify(packReceiptCompact(rec));
-  var binId = "";
-
   try {
-    var res1 = await fetch("https:" + sl + sl + "jsonhosting.com" + sl + "api" + sl + "json", {
+    var sl = String.fromCharCode(47);
+    var url = "https:" + sl + sl + "aisenseapi.com" + sl + "services" + sl + "v1" + sl + "storage";
+    var res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: compactStr
+      body: JSON.stringify(packReceiptCompact(rec))
     });
-    if (res1.ok) {
-      var d1 = await res1.json();
-      if (d1 && d1.id) binId = d1.id;
+    if (res.ok) {
+      var data = await res.json();
+      if (data && data.storage_id) {
+        rec.blobId = rec.code.toLowerCase() + "_" + data.storage_id;
+        document.getElementById("dispCodeInline").textContent = rec.blobId;
+        var saved = JSON.parse(localStorage.getItem("SW_VerifiedGiveaways") || "{}");
+        saved[rec.code] = rec;
+        localStorage.setItem("SW_VerifiedGiveaways", JSON.stringify(saved));
+        updateFbPreviewBox(rec);
+      }
     }
   } catch (e) {}
-
-  if (!binId) {
-    try {
-      var res2 = await fetch("https:" + sl + sl + "https://extendsclass.com" + sl + "bin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: compactStr
-      });
-      if (res2.ok) {
-        var d2 = await res2.json();
-        if (d2 && d2.id) binId = d2.id;
-      }
-    } catch (e) {}
-  }
-
+}
   if (binId) {
     rec.blobId = rec.code.toLowerCase() + "_" + binId;
     document.getElementById("dispCodeInline").textContent = rec.blobId;
