@@ -67,12 +67,13 @@
 <!-- ===================================================================
 🟦 CHUNK 2/4 (TOP PUBLIC LOOKUP BOX): UPDATED PLACEHOLDER
 =================================================================== -->
-<div id="publicBlockedBox" style="display:none; max-width:460px; margin:70px auto; text-align:center; padding:28px; border:1px solid #d0d7de; border-radius:8px; background:#f8f9fa;">
-  <div style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
-  <div style="font-size:13px; color:#555; margin-bottom:14px;">Enter the verification code from the Facebook giveaway post to view the official receipt:</div>
+<div id="publicBlockedBox" style="display:none; max-width:460px; margin:70px auto; text-align:center; padding:28px; border:1px solid #d0d7de; border-radius:8px; background:#f8f9fa; position:relative;">
+  <button type="button" id="langTogglePubBtn" class="meta-pill-btn" onclick="toggleVerifierLang()" style="position:absolute; top:10px; right:10px; font-weight:bold;">🌐 Français</button>
+  <div id="pubLookupTitle" style="font-size:20px; font-weight:bold; color:#17365d; margin-bottom:6px;">🔍 Giveaway Verification Lookup</div>
+  <div id="pubLookupSub" style="font-size:13px; color:#555; margin-bottom:14px;">Enter the verification code from the Facebook giveaway post to view the official receipt:</div>
   <div style="display:flex; gap:8px; justify-content:center;">
-        <input type="text" id="publicCodeInput" placeholder="e.g. g7wwkh" style="max-width:210px; text-align:center; font-size:15px; font-weight:bold; letter-spacing:1px;">
-	  <button type="button" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
+    <input type="text" id="publicCodeInput" placeholder="e.g. g7wwkh" style="max-width:210px; text-align:center; font-size:15px; font-weight:bold; letter-spacing:1px;">
+    <button type="button" id="pubVerifyBtn" class="btn btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="verifyPublicCodeInput()">Verify Code</button>
   </div>
   <div id="publicLookupError" style="color:#dc3545; font-size:12px; margin-top:10px; display:none;"></div>
 </div>
@@ -259,7 +260,10 @@ Yvon</textarea>
           </div>
           <div style="margin-top:10px;">
             <button type="button" class="meta-pill-btn" onclick="toggleAllRoundCards()">Expand / Collapse All</button><br>
-	    <button type="button" class="meta-pill-btn" id="checkAnotherCodeBtn" onclick="returnToCodeLookup()">🔍 Check Another Code</button><br>
+		  <div style="margin-top:10px;">
+            <button type="button" id="langToggleRecBtn" class="meta-pill-btn" onclick="toggleVerifierLang()" style="font-weight:bold;">🌐 Français</button><br>
+            <button type="button" id="expandAllBtn" class="meta-pill-btn" onclick="toggleAllRoundCards()">Expand / Collapse All</button><br>
+  	      <button type="button" class="meta-pill-btn" id="checkAnotherCodeBtn" onclick="returnToCodeLookup()">🔍 Check Another Code</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyShareableCleanLink()">🔗 Copy Verification Link</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyFacebookPost()">📋 Copy Facebook Comment</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="toggleCleanReceiptMode()">👁️ Clean Receipt View</button>
@@ -1112,9 +1116,52 @@ async function resetVerifierDefaults() {
   document.getElementById("throwWrap2").style.visibility = "hidden";
   updateParticipantCount();
 }
+var currentVerifierLang = localStorage.getItem("SW_VerifierLang") || "en";
+
+var verifierI18n = {
+  en: {
+    btn: "🌐 Français",
+    pubTitle: "🔍 Giveaway Verification Lookup",
+    pubSub: "Enter the verification code from the Facebook giveaway post to view the official receipt:",
+    pubPlaceholder: "e.g. g7wwkh",
+    pubBtn: "Verify Code",
+    expandBtn: "Expand / Collapse All",
+    checkAnother: "🔍 Check Another Code"
+  },
+  fr: {
+    btn: "🌐 English",
+    pubTitle: "🔍 Vérification du tirage",
+    pubSub: "Entrez le code de vérification de la publication Facebook pour voir le reçu officiel :",
+    pubPlaceholder: "ex. g7wwkh",
+    pubBtn: "Vérifier le code",
+    expandBtn: "Tout ouvrir / fermer",
+    checkAnother: "🔍 Vérifier un autre code"
+  }
+};
+
+function applyVerifierLang() {
+  var t = verifierI18n[currentVerifierLang] || verifierI18n.en;
+  var setTxt = function(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt("langTogglePubBtn", t.btn);
+  setTxt("langToggleRecBtn", t.btn);
+  setTxt("pubLookupTitle", t.pubTitle);
+  setTxt("pubLookupSub", t.pubSub);
+  setTxt("pubVerifyBtn", t.pubBtn);
+  setTxt("expandAllBtn", t.expandBtn);
+  setTxt("checkAnotherCodeBtn", t.checkAnother);
+  var inp = document.getElementById("publicCodeInput");
+  if (inp) inp.placeholder = t.pubPlaceholder;
+}
+
+function toggleVerifierLang() {
+  currentVerifierLang = (currentVerifierLang === "en") ? "fr" : "en";
+  localStorage.setItem("SW_VerifierLang", currentVerifierLang);
+  applyVerifierLang();
+}
 
 window.addEventListener("DOMContentLoaded", function() {
-  resetVerifierDefaults();
+   applyVerifierLang();
+   resetVerifierDefaults();
   initRememberedVerifFolder();
   var pubIn = document.getElementById("publicCodeInput");
   if (pubIn) pubIn.addEventListener("keydown", function(e) { if (e.key === "Enter") verifyPublicCodeInput(); });
