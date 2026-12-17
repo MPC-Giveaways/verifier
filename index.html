@@ -801,7 +801,7 @@ function copyFacebookPost() { if (!currentReceipt) return; navigator.clipboard.w
 function copyFullReceipt() { if (!currentReceipt) return; navigator.clipboard.writeText(buildCompleteReceiptText(currentReceipt)); saveReceiptFiles(currentReceipt); alert("✅ Complete multi-round verification receipt copied!"); }
 
 /* ===================================================================
-🟦 CHUNK 4C (PART 1/2): LIVE RECORDER & RECEIPT VIEW TRACKER
+🟦 CHUNK 4C (PART 1/2): LIVE RECORDER (.MP4) & RECEIPT VIEW TRACKER
 =================================================================== */
 var liveRecorder = null, recordedVideoChunks = new Array();
 
@@ -811,7 +811,9 @@ async function toggleLiveRecording() {
   try {
     var stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true });
     recordedVideoChunks = new Array();
-    var mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+    var isMp4 = MediaRecorder.isTypeSupported("video/mp4");
+    var mime = isMp4 ? "video/mp4" : (MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm");
+    var ext = isMp4 ? ".mp4" : ".webm";
     liveRecorder = new MediaRecorder(stream, { mimeType: mime });
     liveRecorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordedVideoChunks.push(e.data); };
     liveRecorder.onstop = async function() {
@@ -819,13 +821,10 @@ async function toggleLiveRecording() {
       if (!diceUnlockTimer) unlockDiceBtn();
       var recBtn = document.getElementById("recordLiveBtn");
       if (recBtn) { recBtn.textContent = "🎥 Start Recording"; recBtn.style.background = "#dc3545"; }
-      if (currentReceipt) {
-        currentReceipt.hasVideo = true;
-        updateFbPreviewBox(currentReceipt);
-      }
-      var blob = new Blob(recordedVideoChunks, { type: "video/webm" }), codeTag = (currentReceipt && currentReceipt.code) ? currentReceipt.code : "draw";
+      if (currentReceipt) { currentReceipt.hasVideo = true; updateFbPreviewBox(currentReceipt); }
+      var blob = new Blob(recordedVideoChunks, { type: mime }), codeTag = (currentReceipt && currentReceipt.code) ? currentReceipt.code : "draw";
       var now = new Date(), stamp = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2) + "_" + ("0" + now.getHours()).slice(-2) + "h" + ("0" + now.getMinutes()).slice(-2) + "m" + ("0" + now.getSeconds()).slice(-2) + "s";
-      var fName = stamp + "_RAZZ_Video_" + codeTag + ".webm";
+      var fName = stamp + "_RAZZ_Video_" + codeTag + ext;
       if (verifDirHandle && verifDirHandle.getFileHandle) {
         try { var fh = await verifDirHandle.getFileHandle(fName, { create: true }), wr = await fh.createWritable(); await wr.write(blob); await wr.close(); alert("🎥 Video saved to folder: " + fName); return; } catch (err) {}
       }
@@ -896,6 +895,7 @@ async function trackAndDisplayReceiptViews(code, isPublicViewer) {
 
   if (el) el.textContent = localCount;
 }
+
 /* ===================================================================
 🟦 CHUNK 4C (PART 2/2): SHORT LINK LOADER (NTFY CORS), PUBLIC LOCK & CLOSING TAGS
 =================================================================== */
