@@ -58,6 +58,9 @@
     100% { transform: translateX(0px) translateY(0px) scale(1); }
   }
   .throwing { animation: diceThrow 1.15s ease-out; }
+  body.rec-sharp-mode #receiptArea { max-width: 680px; margin: 0 auto; font-size: 16px; }
+  body.rec-sharp-mode .round-body { font-size: 16px; line-height: 1.55; font-weight: 600; color: #000; }
+  body.rec-sharp-mode .receipt-meta { font-size: 14px; font-weight: 600; color: #000; }
 </style>
 </head>
 <!-- ===================================================================
@@ -516,18 +519,15 @@ function runVerifiedGiveaway() {
   if (rawLines.length < 2) { alert("Please enter at least 2 participants."); return; }
   var drawStartedAt = new Date();
   lockDiceUntilDrawEnds();
-    if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording") {
+   if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording") {
     var leftCol = document.getElementById("adminLeftCol");
     wasCleanBeforeRec = (leftCol && leftCol.style.display === "none");
     if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "none";
-    document.body.style.zoom = "1.35";
+    document.body.classList.add("rec-sharp-mode");
   }
-
   document.getElementById("gaRounds").value = "";
   roll3dDiceForRounds(function(rolledTotal) { lockDiceUntilDrawEnds(); executeGiveawayRounds(rolledTotal, rawLines, drawStartedAt); });
 }
-
-
 async function executeGiveawayRounds(roundsVal, rawLines, drawStartedAt) {
   try {
     var title = document.getElementById("gaTitle").value.trim() || "Game Day R@ZZ";
@@ -822,9 +822,6 @@ function copyFullReceipt() { if (!currentReceipt) return; navigator.clipboard.wr
 /* ===================================================================
 🟦 CHUNK 4C (PART 1/2): LIVE RECORDER (.MP4) & RECEIPT VIEW TRACKER
 =================================================================== */
-var liveRecorder = null, recordedVideoChunks = new Array();
-
-var liveRecorder = null, recordedVideoChunks = new Array(), wasCleanBeforeRec = false;
 
 var liveRecorder = null, recordedVideoChunks = new Array(), wasCleanBeforeRec = false;
 
@@ -833,7 +830,7 @@ async function toggleLiveRecording() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert("Screen recording requires Chrome or Edge."); return; }
   try {
     var stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: 30 },
+      video: { width: { ideal: 1080 }, height: { ideal: 1920 }, frameRate: 30 },
       audio: false,
       preferCurrentTab: true
     });
@@ -847,6 +844,7 @@ async function toggleLiveRecording() {
     liveRecorder.onstop = async function() {
       stream.getTracks().forEach(function(t) { t.stop(); });
       document.body.style.zoom = "1";
+      document.body.classList.remove("rec-sharp-mode");
       var leftCol = document.getElementById("adminLeftCol");
       if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "";
       if (!diceUnlockTimer) unlockDiceBtn();
