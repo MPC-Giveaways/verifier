@@ -816,19 +816,31 @@ function copyFullReceipt() { if (!currentReceipt) return; navigator.clipboard.wr
 =================================================================== */
 var liveRecorder = null, recordedVideoChunks = new Array();
 
+var liveRecorder = null, recordedVideoChunks = new Array(), wasCleanBeforeRec = false;
+
 async function toggleLiveRecording() {
   if (liveRecorder && liveRecorder.state === "recording") { try { liveRecorder.requestData(); } catch (e) {} liveRecorder.stop(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert("Screen recording requires Chrome or Edge."); return; }
   try {
-    var stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true });
+    var stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 30 },
+      audio: false,
+      preferCurrentTab: true
+    });
     recordedVideoChunks = new Array();
     var isMp4 = MediaRecorder.isTypeSupported("video/mp4");
     var mime = isMp4 ? "video/mp4" : (MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm");
     var ext = isMp4 ? ".mp4" : ".webm";
-    liveRecorder = new MediaRecorder(stream, { mimeType: mime });
+    liveRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+
+    var leftCol = document.getElementById("adminLeftCol");
+    wasCleanBeforeRec = (leftCol && leftCol.style.display === "none");
+    if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "none";
+
     liveRecorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordedVideoChunks.push(e.data); };
     liveRecorder.onstop = async function() {
       stream.getTracks().forEach(function(t) { t.stop(); });
+      if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "";
       if (!diceUnlockTimer) unlockDiceBtn();
       var recBtn = document.getElementById("recordLiveBtn");
       if (recBtn) { recBtn.textContent = "🎥 Start Recording"; recBtn.style.background = "#dc3545"; }
@@ -857,6 +869,7 @@ window.stopLiveRecordingAfterDraw = function() {
     }, 3000);
   }
 };
+
 
 function resetGiveawayResults() {
   if (isDrawLocked) return;
