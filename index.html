@@ -516,11 +516,13 @@ function runVerifiedGiveaway() {
   if (rawLines.length < 2) { alert("Please enter at least 2 participants."); return; }
   var drawStartedAt = new Date();
   lockDiceUntilDrawEnds();
-  if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording") {
+    if (typeof liveRecorder !== "undefined" && liveRecorder && liveRecorder.state === "recording") {
     var leftCol = document.getElementById("adminLeftCol");
     wasCleanBeforeRec = (leftCol && leftCol.style.display === "none");
     if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "none";
+    document.body.style.zoom = "1.35";
   }
+
   document.getElementById("gaRounds").value = "";
   roll3dDiceForRounds(function(rolledTotal) { lockDiceUntilDrawEnds(); executeGiveawayRounds(rolledTotal, rawLines, drawStartedAt); });
 }
@@ -824,12 +826,14 @@ var liveRecorder = null, recordedVideoChunks = new Array();
 
 var liveRecorder = null, recordedVideoChunks = new Array(), wasCleanBeforeRec = false;
 
+var liveRecorder = null, recordedVideoChunks = new Array(), wasCleanBeforeRec = false;
+
 async function toggleLiveRecording() {
   if (liveRecorder && liveRecorder.state === "recording") { try { liveRecorder.requestData(); } catch (e) {} liveRecorder.stop(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert("Screen recording requires Chrome or Edge."); return; }
   try {
     var stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 30 },
+      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: 30 },
       audio: false,
       preferCurrentTab: true
     });
@@ -837,10 +841,13 @@ async function toggleLiveRecording() {
     var isMp4 = MediaRecorder.isTypeSupported("video/mp4");
     var mime = isMp4 ? "video/mp4" : (MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm");
     var ext = isMp4 ? ".mp4" : ".webm";
-    liveRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+    liveRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
+
     liveRecorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordedVideoChunks.push(e.data); };
     liveRecorder.onstop = async function() {
       stream.getTracks().forEach(function(t) { t.stop(); });
+      document.body.style.zoom = "1";
+      var leftCol = document.getElementById("adminLeftCol");
       if (leftCol && !wasCleanBeforeRec) leftCol.style.display = "";
       if (!diceUnlockTimer) unlockDiceBtn();
       var recBtn = document.getElementById("recordLiveBtn");
@@ -859,6 +866,7 @@ async function toggleLiveRecording() {
     if (btn) { btn.textContent = "⏹ Stop Recording (REC)"; btn.style.background = "#198754"; }
   } catch (e) {}
 }
+
 
 window.stopLiveRecordingAfterDraw = function() {
   if (liveRecorder && liveRecorder.state === "recording") {
