@@ -28,7 +28,7 @@
   .btn-copy:hover { background: #e2e2e2; }
   .btn-fb { background: #1877f2; color: #fff; padding: 7px 12px; font-size: 12px; }
   .code-box { background: #e6e6e6; border-radius: 5px; padding: 18px 16px; text-align: center; margin: 0 auto 22px auto; max-width: 520px; }
-  .receipt-split { display: flex; gap: 22px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .receipt-split { display: flex; gap: 22px; justify-content: center; align-items: flex-start; flex-wrap: nowrap; }
   .receipt-meta { flex: 0 0 230px; text-align: right; font-size: 11.5px; line-height: 1.55; color: #222; }
   .receipt-rounds { flex: 1; min-width: 280px; max-width: 360px; }
   .round-card { background: #e6e6e6; border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
@@ -245,7 +245,7 @@ Yvon</textarea>
         <div style="font-size:11.5px; color:#333; margin-top:2px;">— Please review winner details below —</div>
       </div>
 
-      <div class="receipt-split">
+            <div class="receipt-split">
         <div class="receipt-meta">
           <div id="dispTitle" style="font-size:15px; font-weight:bold; color:#000; text-transform:uppercase; margin-bottom:6px; line-height:1.25;">GAME DAY CARDS- AUCTIONS, BREAKS AND R@ZZ</div>
           <div>Run by <span id="dispHost">MPC</span></div>
@@ -259,11 +259,9 @@ Yvon</textarea>
             <div>(Times are Canada/Eastern time)</div>
           </div>
           <div style="margin-top:10px;">
-            <button type="button" class="meta-pill-btn" onclick="toggleAllRoundCards()">Expand / Collapse All</button><br>
-		  <div style="margin-top:10px;">
             <button type="button" id="langToggleRecBtn" class="meta-pill-btn" onclick="toggleVerifierLang()" style="font-weight:bold;">🌐 Français</button><br>
             <button type="button" id="expandAllBtn" class="meta-pill-btn" onclick="toggleAllRoundCards()">Expand / Collapse All</button><br>
-  	      <button type="button" class="meta-pill-btn" id="checkAnotherCodeBtn" onclick="returnToCodeLookup()">🔍 Check Another Code</button><br>
+            <button type="button" class="meta-pill-btn" id="checkAnotherCodeBtn" onclick="returnToCodeLookup()">🔍 Check Another Code</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyShareableCleanLink()">🔗 Copy Verification Link</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="copyFacebookPost()">📋 Copy Facebook Comment</button><br>
             <button type="button" class="meta-pill-btn admin-only-ctrl" onclick="toggleCleanReceiptMode()">👁️ Clean Receipt View</button>
@@ -277,6 +275,7 @@ Yvon</textarea>
           </div>
         </div>
       </div>
+
 
       <div class="fb-preview admin-only-ctrl" id="fbPreviewBox" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
